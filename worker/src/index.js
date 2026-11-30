@@ -1286,6 +1286,18 @@ var src_default = {
       }
       if (payload.type === "subscription.updated") {
         const sub = payload.data?.object?.subscription;
+        // Successful renewal: Square provides charged_through_date after each billing cycle
+        if (sub?.status === "ACTIVE" && sub.id && sub.charged_through_date) {
+          const membership = await env.DB.prepare(
+            "SELECT * FROM memberships WHERE square_subscription_id = ?"
+          ).bind(sub.id).first();
+          if (membership) {
+            await env.DB.prepare(
+              "UPDATE memberships SET renewal_date=?, status='active', amount_due=0 WHERE id=?"
+            ).bind(sub.charged_through_date, membership.id).run();
+            console.log("Subscription renewal_date updated", sub.id, sub.charged_through_date);
+          }
+        }
         if (sub?.status === "DELINQUENT" && sub.id) {
           const membership = await env.DB.prepare(
             "SELECT m.*, c.first_name, c.last_name, c.email, c.phone FROM memberships m LEFT JOIN clients c ON c.id = m.client_id WHERE m.square_subscription_id = ?"
@@ -1313,7 +1325,7 @@ var src_default = {
       <tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">Member</td><td style="color:#fff;font-weight:600;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${membership.first_name} ${membership.last_name}</td></tr>
       <tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">Email</td><td style="color:#fff;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${membership.email ?? '—'}</td></tr>
       <tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">Phone</td><td style="color:#fff;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${membership.phone ?? '—'}</td></tr>
-      <tr><td style="color:#9AA0B4;padding:8px 0">Amount</td><td style="color:#ff7b7b;font-weight:700;text-align:right;padding:8px 0">$40.00</td></tr>
+      <tr><td style="color:#9AA0B4;padding:8px 0">Amount</td><td style="color:#ff7b7b;font-weight:700;text-align:right;padding:8px 0">$${(membership.amount_paid ?? 40).toFixed(2)}/mo</td></tr>
     </table>
     <p style="color:#9AA0B4;font-size:13px;margin-top:20px">Square will retry automatically. The membership has been marked <strong style="color:#ff7b7b">Past Due</strong> in the admin.</p>
   </div>
