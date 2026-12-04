@@ -47,7 +47,8 @@
   .view-tab{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;padding:10px 20px;border-radius:6px;color:var(--silver);cursor:pointer;transition:all 0.15s;flex:0 0 auto;white-space:nowrap}
   .view-tab:hover{color:var(--white);background:rgba(255,255,255,0.06)}
   @media (max-width:600px){
-    .view-tab{padding:10px 12px;font-size:0.78rem}
+    .view-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;overflow-x:visible;position:static}
+    .view-tab{padding:10px 6px;font-size:0.72rem;text-align:center;flex:none;white-space:normal;line-height:1.2}
   }
   .view-tab.active{color:var(--white);background:var(--blue);box-shadow:0 1px 4px rgba(43,79,168,0.5)}
   .view-tab.active:hover{background:var(--blue)}
