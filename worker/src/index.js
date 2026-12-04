@@ -1535,8 +1535,21 @@ var src_default = {
       const lp = await env.DB.prepare("SELECT * FROM lesson_packages WHERE id=?").bind(lpUsedMatch[1]).first();
       if (!lp) return err("Not found", 404);
       if (lp.sessions_used >= lp.total_sessions) return err("All sessions already used", 400);
-      await env.DB.prepare("UPDATE lesson_packages SET sessions_used=sessions_used+1 WHERE id=?").bind(lpUsedMatch[1]).run();
+      const sessionId = uuid();
+      await env.DB.prepare("INSERT INTO lesson_sessions (id, lesson_package_id, used_at) VALUES (?,?,datetime('now'))").bind(sessionId, lpUsedMatch[1]).run();
+      await env.DB.prepare("UPDATE lesson_packages SET sessions_used=sessions_used+1, last_used_at=datetime('now') WHERE id=?").bind(lpUsedMatch[1]).run();
       return json({ ok: true, sessions_used: lp.sessions_used + 1, total_sessions: lp.total_sessions });
+    }
+
+    // GET /lesson-packages/:id/sessions — history for one package
+    const lpSessionsMatch = path.match(/^\/lesson-packages\/([^/]+)\/sessions$/);
+    if (method === "GET" && lpSessionsMatch) {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      const { results } = await env.DB.prepare(
+        "SELECT * FROM lesson_sessions WHERE lesson_package_id=? ORDER BY used_at DESC"
+      ).bind(lpSessionsMatch[1]).all();
+      return json(results ?? []);
     }
 
     // GET /gift-certificates-admin — authenticated, list all for admin dashboard

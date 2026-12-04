@@ -1372,6 +1372,7 @@ async function loadLessons() {
       const badgeText = isDone ? 'Complete' : `${remaining} left`;
       const sport = (p.sport ?? 'baseball').charAt(0).toUpperCase() + (p.sport ?? 'baseball').slice(1);
       const contact = [p.client_email, p.client_phone].filter(Boolean).join(' · ');
+      const lastUsed = p.last_used_at ? new Date(p.last_used_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null;
       return `<div class="lesson-card">
         <div class="lesson-card-header">
           <div>
@@ -1385,6 +1386,8 @@ async function loadLessons() {
           <div class="lesson-progress-label"><span>${p.sessions_used}</span> of <span>${p.total_sessions}</span> sessions used</div>
           <div class="lesson-bar-track"><div class="lesson-bar-fill ${barClass}" style="width:${pct}%"></div></div>
         </div>
+        ${lastUsed ? `<div style="font-size:0.78rem;color:var(--silver)">Last lesson: <strong style="color:#fff">${lastUsed}</strong> <button onclick="toggleHistory('${p.id}')" style="background:none;border:none;color:var(--blue-light);font-size:0.75rem;cursor:pointer;padding:0;margin-left:6px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:0.06em">View History ▾</button></div>` : ''}
+        <div id="history-${p.id}" style="display:none;background:rgba(0,0,0,0.2);border-radius:6px;padding:10px;font-size:0.78rem;color:var(--silver)"><div class="loading" style="font-size:0.78rem">Loading…</div></div>
         ${p.notes ? `<div style="font-size:0.78rem;color:var(--silver-dark);font-style:italic">${p.notes}</div>` : ''}
         <div class="lesson-card-footer">
           <button class="btn-mark-used" onclick="markLessonUsed('${p.id}')" ${isDone ? 'disabled' : ''}>✓ Mark Lesson Used</button>
@@ -1411,6 +1414,31 @@ async function markLessonUsed(id) {
     btn.disabled = false;
     btn.textContent = '✓ Mark Lesson Used';
   }
+}
+
+async function toggleHistory(id) {
+  const el = document.getElementById(`history-${id}`);
+  const btn = event.target;
+  if (el.style.display !== 'none') {
+    el.style.display = 'none';
+    btn.textContent = 'View History ▾';
+    return;
+  }
+  el.style.display = 'block';
+  btn.textContent = 'Hide History ▴';
+  el.innerHTML = '<div class="loading" style="font-size:0.78rem">Loading…</div>';
+  try {
+    const res = await fetch(`${API}/lesson-packages/${id}/sessions`, { headers: authHeaders() });
+    const sessions = await res.json();
+    if (!sessions.length) { el.innerHTML = '<span style="color:var(--silver)">No session history yet.</span>'; return; }
+    el.innerHTML = sessions.map((s, i) => {
+      const d = new Date(s.used_at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+        <span style="color:var(--silver)">Session ${sessions.length - i}</span>
+        <span style="color:#fff">${d}</span>
+      </div>`;
+    }).join('');
+  } catch(e) { el.innerHTML = '<span style="color:#ff7b7b">Failed to load history.</span>'; }
 }
 
 function openLessonModal(id) {
