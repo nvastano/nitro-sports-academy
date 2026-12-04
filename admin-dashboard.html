@@ -132,6 +132,29 @@
   .cal-event-gcal{background:rgba(43,79,168,0.18);border-left:3px solid var(--blue-light);color:var(--silver-light)}
   .cal-event-name{font-weight:600}
   .cal-event-meta{font-size:0.73rem;opacity:0.8;margin-top:2px}
+  /* Lesson package cards */
+  .lesson-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .lesson-card{background:var(--dark-mid);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px}
+  .lesson-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .lesson-card-name{font-family:'Oswald',sans-serif;font-size:1.05rem;font-weight:700;text-transform:uppercase;color:var(--white)}
+  .lesson-card-sport{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--silver);margin-top:2px}
+  .lesson-badge{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;padding:3px 8px;border-radius:20px;white-space:nowrap}
+  .lesson-badge.done{background:rgba(255,100,100,0.15);color:#ff7b7b;border:1px solid rgba(255,100,100,0.3)}
+  .lesson-badge.active{background:rgba(74,222,128,0.12);color:#4ade80;border:1px solid rgba(74,222,128,0.25)}
+  .lesson-progress{display:flex;flex-direction:column;gap:6px}
+  .lesson-progress-label{font-size:0.8rem;color:var(--silver)}
+  .lesson-progress-label span{color:var(--white);font-weight:700}
+  .lesson-bar-track{height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden}
+  .lesson-bar-fill{height:100%;border-radius:4px;background:var(--blue);transition:width 0.3s}
+  .lesson-bar-fill.low{background:#facc15}
+  .lesson-bar-fill.done{background:#ff7b7b}
+  .lesson-card-footer{display:flex;gap:8px;margin-top:4px}
+  .btn-mark-used{flex:1;background:var(--blue);border:none;border-radius:6px;padding:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.9rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--white);cursor:pointer;transition:background 0.2s}
+  .btn-mark-used:hover{background:var(--blue-light)}
+  .btn-mark-used:disabled{background:rgba(255,255,255,0.08);color:var(--silver);cursor:not-allowed}
+  .btn-lp-edit{background:transparent;border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:10px 14px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.85rem;color:var(--silver);cursor:pointer;transition:all 0.2s}
+  .btn-lp-edit:hover{border-color:var(--blue-light);color:var(--white)}
+  .lesson-contact{font-size:0.78rem;color:var(--silver-dark)}
 </style>
 
   <!-- PWA -->
@@ -183,6 +206,7 @@
     <div class="view-tab" onclick="switchView('marketplace')">Marketplace</div>
     <div class="view-tab" onclick="switchView('promo-codes')">Promo Codes</div>
     <div class="view-tab" onclick="switchView('gift-certs')">Gift Certs</div>
+    <div class="view-tab" onclick="switchView('lessons')">Lessons</div>
   </div>
 
   <!-- CLIENTS VIEW -->
@@ -310,6 +334,15 @@
       <h2 style="font-family:'Oswald',sans-serif;font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--white)">Gift Certificates</h2>
     </div>
     <div id="gift-certs-content"><div class="loading">Loading…</div></div>
+  </div>
+
+  <!-- LESSONS VIEW -->
+  <div class="view-panel" id="view-lessons">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <h2 style="font-family:'Oswald',sans-serif;font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--white)">Lesson Packages</h2>
+      <button class="btn-add" onclick="openLessonModal()">+ Add Package</button>
+    </div>
+    <div id="lessons-content"><div class="loading">Loading…</div></div>
   </div>
 
   <!-- CALENDAR VIEW -->
@@ -463,7 +496,7 @@ function badgeHtml(status) {
 }
 
 function switchView(name) {
-  document.querySelectorAll('.view-tab').forEach((t, i) => t.classList.toggle('active', ['clients','bookings','usage','leads','calendar','marketplace','promo-codes','gift-certs'][i] === name));
+  document.querySelectorAll('.view-tab').forEach((t, i) => t.classList.toggle('active', ['clients','bookings','usage','leads','calendar','marketplace','promo-codes','gift-certs','lessons'][i] === name));
   document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
   document.getElementById(`view-${name}`).classList.add('active');
   if (name === 'bookings') loadBookings();
@@ -472,6 +505,7 @@ function switchView(name) {
   if (name === 'marketplace') loadMarketplace();
   if (name === 'promo-codes') loadPromoCodes();
   if (name === 'gift-certs') loadGiftCerts();
+  if (name === 'lessons') loadLessons();
 }
 
 // ── Usage / Booking Summary ───────────────────────────────────────────────────
@@ -1317,6 +1351,117 @@ async function deleteListing(id) {
 let promoCodes = [];
 let editingPromoId = null;
 
+// ── Lesson Packages ──────────────────────────────────────────────────────────
+let editingLessonId = null;
+
+async function loadLessons() {
+  const el = document.getElementById('lessons-content');
+  el.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const res = await fetch(`${API}/lesson-packages`, { headers: authHeaders() });
+    if (!res.ok) throw new Error('Failed to load');
+    const pkgs = await res.json();
+    if (!pkgs.length) { el.innerHTML = '<p style="color:var(--silver);padding:20px 0">No lesson packages yet. Use "+ Add Package" to get started.</p>'; return; }
+    const cards = pkgs.map(p => {
+      const remaining = p.total_sessions - p.sessions_used;
+      const pct = Math.round((p.sessions_used / p.total_sessions) * 100);
+      const isDone = remaining <= 0;
+      const isLow = !isDone && remaining === 1;
+      const barClass = isDone ? 'done' : isLow ? 'low' : '';
+      const badgeClass = isDone ? 'done' : 'active';
+      const badgeText = isDone ? 'Complete' : `${remaining} left`;
+      const sport = (p.sport ?? 'baseball').charAt(0).toUpperCase() + (p.sport ?? 'baseball').slice(1);
+      const contact = [p.client_email, p.client_phone].filter(Boolean).join(' · ');
+      return `<div class="lesson-card">
+        <div class="lesson-card-header">
+          <div>
+            <div class="lesson-card-name">${p.client_name}</div>
+            <div class="lesson-card-sport">${sport}</div>
+            ${contact ? `<div class="lesson-contact" style="margin-top:4px">${contact}</div>` : ''}
+          </div>
+          <span class="lesson-badge ${badgeClass}">${badgeText}</span>
+        </div>
+        <div class="lesson-progress">
+          <div class="lesson-progress-label"><span>${p.sessions_used}</span> of <span>${p.total_sessions}</span> sessions used</div>
+          <div class="lesson-bar-track"><div class="lesson-bar-fill ${barClass}" style="width:${pct}%"></div></div>
+        </div>
+        ${p.notes ? `<div style="font-size:0.78rem;color:var(--silver-dark);font-style:italic">${p.notes}</div>` : ''}
+        <div class="lesson-card-footer">
+          <button class="btn-mark-used" onclick="markLessonUsed('${p.id}')" ${isDone ? 'disabled' : ''}>✓ Mark Lesson Used</button>
+          <button class="btn-lp-edit" onclick="openLessonModal('${p.id}')">Edit</button>
+        </div>
+      </div>`;
+    }).join('');
+    el.innerHTML = `<div class="lesson-grid">${cards}</div>`;
+  } catch(e) {
+    el.innerHTML = `<p style="color:#ff7b7b;padding:20px 0">Error: ${e.message}</p>`;
+  }
+}
+
+async function markLessonUsed(id) {
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  try {
+    const res = await fetch(`${API}/lesson-packages/${id}/mark-used`, { method: 'POST', headers: authHeaders() });
+    if (!res.ok) throw new Error('Failed');
+    loadLessons();
+  } catch(e) {
+    alert('Error marking lesson used: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = '✓ Mark Lesson Used';
+  }
+}
+
+function openLessonModal(id) {
+  editingLessonId = id ?? null;
+  document.getElementById('lessonModalTitle').textContent = id ? 'Edit Package' : 'Add Lesson Package';
+  if (!id) {
+    ['lp-name','lp-email','lp-phone','lp-notes'].forEach(f => document.getElementById(f).value = '');
+    document.getElementById('lp-sport').value = 'baseball';
+    document.getElementById('lp-total').value = '8';
+    document.getElementById('lp-used').value = '0';
+  } else {
+    // fetch and populate
+    fetch(`${API}/lesson-packages/${id}`, { headers: authHeaders() }).then(r => r.json()).then(p => {
+      document.getElementById('lp-name').value = p.client_name ?? '';
+      document.getElementById('lp-email').value = p.client_email ?? '';
+      document.getElementById('lp-phone').value = p.client_phone ?? '';
+      document.getElementById('lp-sport').value = p.sport ?? 'baseball';
+      document.getElementById('lp-total').value = p.total_sessions ?? 8;
+      document.getElementById('lp-used').value = p.sessions_used ?? 0;
+      document.getElementById('lp-notes').value = p.notes ?? '';
+    });
+  }
+  document.getElementById('lessonModal').classList.add('open');
+}
+
+function closeLessonModal() { document.getElementById('lessonModal').classList.remove('open'); }
+
+async function saveLessonPackage() {
+  const name = document.getElementById('lp-name').value.trim();
+  if (!name) { alert('Client name is required'); return; }
+  const total = parseInt(document.getElementById('lp-total').value) || 0;
+  if (total < 1) { alert('Total sessions must be at least 1'); return; }
+  const body = {
+    client_name: name,
+    client_email: document.getElementById('lp-email').value.trim() || null,
+    client_phone: document.getElementById('lp-phone').value.trim() || null,
+    sport: document.getElementById('lp-sport').value,
+    total_sessions: total,
+    sessions_used: parseInt(document.getElementById('lp-used').value) || 0,
+    notes: document.getElementById('lp-notes').value.trim() || null
+  };
+  const url = editingLessonId ? `${API}/lesson-packages/${editingLessonId}` : `${API}/lesson-packages`;
+  const method = editingLessonId ? 'PUT' : 'POST';
+  try {
+    const res = await fetch(url, { method, headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error('Failed to save');
+    closeLessonModal();
+    loadLessons();
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
 async function loadGiftCerts() {
   const el = document.getElementById('gift-certs-content');
   el.innerHTML = '<div class="loading">Loading…</div>';
@@ -1534,6 +1679,50 @@ setupAddressAutocomplete('address-input', 'address-suggestions');
     <div class="modal-footer">
       <button class="btn-cancel" onclick="closePromoModal()">Cancel</button>
       <button class="btn-primary" onclick="savePromo()">Save Code</button>
+    </div>
+  </div>
+</div>
+
+<!-- LESSON PACKAGE MODAL -->
+<div class="modal-bg" id="lessonModal">
+  <div class="modal">
+    <h2 id="lessonModalTitle">Add Lesson Package</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div style="grid-column:1/-1">
+        <label class="form-label">Client Name *</label>
+        <input class="form-input" id="lp-name" placeholder="Full name" />
+      </div>
+      <div>
+        <label class="form-label">Email</label>
+        <input class="form-input" id="lp-email" type="email" placeholder="email@example.com" />
+      </div>
+      <div>
+        <label class="form-label">Phone</label>
+        <input class="form-input" id="lp-phone" placeholder="(615) 000-0000" />
+      </div>
+      <div>
+        <label class="form-label">Sport *</label>
+        <select class="form-input" id="lp-sport">
+          <option value="baseball">Baseball</option>
+          <option value="softball">Softball</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Total Sessions *</label>
+        <input class="form-input" id="lp-total" type="number" min="1" value="8" />
+      </div>
+      <div>
+        <label class="form-label">Sessions Already Used</label>
+        <input class="form-input" id="lp-used" type="number" min="0" value="0" />
+      </div>
+      <div style="grid-column:1/-1">
+        <label class="form-label">Notes</label>
+        <input class="form-input" id="lp-notes" placeholder="Optional notes" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeLessonModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveLessonPackage()">Save Package</button>
     </div>
   </div>
 </div>

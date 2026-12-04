@@ -1288,6 +1288,14 @@ var src_default = {
           ).bind(payment.order_id).first();
           if (giftCert) {
             await env.DB.prepare("UPDATE gift_certificates SET status='paid' WHERE id=?").bind(giftCert.id).run();
+            // Auto-create lesson package for Pedro
+            try {
+              await env.DB.prepare(
+                `INSERT INTO lesson_packages (id,client_name,client_email,client_phone,sport,total_sessions,sessions_used,notes,gift_certificate_id,created_at)
+                 VALUES (?,?,?,?,?,?,0,?,?,datetime('now'))`
+              ).bind(uuid(), giftCert.recipient_name, giftCert.email, null, giftCert.sport ?? 'baseball', giftCert.sessions ?? 1,
+                `Gift certificate purchased by ${giftCert.purchaser_name}`, giftCert.id).run();
+            } catch(e) { console.error("Auto-create lesson package error:", e.message); }
             const certUrl = `https://nitrosportsacademy.com/gift-certificate.html?id=${giftCert.id}`;
             const sportLabel = (giftCert.sport ?? 'baseball').charAt(0).toUpperCase() + (giftCert.sport ?? 'baseball').slice(1);
             const sessionsLabel = giftCert.sessions === 1 ? '1 Lesson' : `${giftCert.sessions}-Lesson Package`;
@@ -1470,6 +1478,55 @@ var src_default = {
       const gc = await env.DB.prepare("SELECT * FROM gift_certificates WHERE id=?").bind(gcMatch[1]).first();
       if (!gc) return err("Not found", 404);
       return json(gc);
+    }
+
+    // ── Lesson Packages ──────────────────────────────────────────────────────
+    if (method === "GET" && path === "/lesson-packages") {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      const { results } = await env.DB.prepare(
+        "SELECT * FROM lesson_packages ORDER BY created_at DESC"
+      ).all();
+      return json(results ?? []);
+    }
+    const lpIdMatch = path.match(/^\/lesson-packages\/([^/]+)$/);
+    if (method === "GET" && lpIdMatch) {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      const lp = await env.DB.prepare("SELECT * FROM lesson_packages WHERE id=?").bind(lpIdMatch[1]).first();
+      if (!lp) return err("Not found", 404);
+      return json(lp);
+    }
+    if (method === "POST" && path === "/lesson-packages") {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      const b = await request.json();
+      if (!b.client_name || !b.total_sessions) return err("client_name and total_sessions required");
+      const id = uuid();
+      await env.DB.prepare(
+        `INSERT INTO lesson_packages (id,client_name,client_email,client_phone,sport,total_sessions,sessions_used,notes,created_at)
+         VALUES (?,?,?,?,?,?,?,?,datetime('now'))`
+      ).bind(id, b.client_name, b.client_email??null, b.client_phone??null, b.sport??'baseball', b.total_sessions, b.sessions_used??0, b.notes??null).run();
+      return json({ id }, 201);
+    }
+    if (method === "PUT" && lpIdMatch) {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      const b = await request.json();
+      await env.DB.prepare(
+        `UPDATE lesson_packages SET client_name=?,client_email=?,client_phone=?,sport=?,total_sessions=?,sessions_used=?,notes=? WHERE id=?`
+      ).bind(b.client_name, b.client_email??null, b.client_phone??null, b.sport??'baseball', b.total_sessions, b.sessions_used??0, b.notes??null, lpIdMatch[1]).run();
+      return json({ ok: true });
+    }
+    const lpUsedMatch = path.match(/^\/lesson-packages\/([^/]+)\/mark-used$/);
+    if (method === "POST" && lpUsedMatch) {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      const lp = await env.DB.prepare("SELECT * FROM lesson_packages WHERE id=?").bind(lpUsedMatch[1]).first();
+      if (!lp) return err("Not found", 404);
+      if (lp.sessions_used >= lp.total_sessions) return err("All sessions already used", 400);
+      await env.DB.prepare("UPDATE lesson_packages SET sessions_used=sessions_used+1 WHERE id=?").bind(lpUsedMatch[1]).run();
+      return json({ ok: true, sessions_used: lp.sessions_used + 1, total_sessions: lp.total_sessions });
     }
 
     // GET /gift-certificates-admin — authenticated, list all for admin dashboard
