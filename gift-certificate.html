@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift Certificate | Nitro Sports Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Barlow+Condensed:wght@400;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #c0392b;
+      --dark-red: #8B1A1A;
+      --green: #1a5c2a;
+      --dark-green: #0f3a1a;
+      --gold: #E8B84B;
+      --gold-light: #f5d07a;
+      --white: #fff;
+      --cream: #fdf8ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a1a;
+      font-family: 'Barlow Condensed', sans-serif;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start;
+      padding: 32px 16px;
+    }
+
+    .screen-only { }
+    @media print {
+      body { background: white; padding: 0; }
+      .screen-only { display: none !important; }
+      .certificate-wrap { box-shadow: none !important; }
+    }
+
+    /* Top bar (screen only) */
+    .top-bar {
+      width: 100%; max-width: 760px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px;
+    }
+    .logo-text { font-family: 'Oswald', sans-serif; font-size: 1.1rem; font-weight: 700; text-transform: uppercase; color: #fff; }
+    .logo-text span { color: #3d65cc; }
+    .btn-print {
+      background: var(--red); border: none; border-radius: 6px;
+      color: var(--gold); font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 10px 24px; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-print:hover { background: var(--dark-red); }
+
+    /* Loading / Error */
+    .state-box {
+      color: #ccc; text-align: center; padding: 60px 20px;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem;
+    }
+
+    /* Certificate */
+    .certificate-wrap {
+      width: 100%; max-width: 760px;
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+
+    .cert-outer {
+      background: linear-gradient(160deg, var(--dark-red) 0%, var(--red) 45%, var(--dark-red) 100%);
+      padding: 6px;
+      border-radius: 12px;
+    }
+    .cert-inner {
+      background: linear-gradient(160deg, #8B1A1A 0%, #b03020 50%, #8B1A1A 100%);
+      border-radius: 8px;
+      border: 2px solid var(--gold);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Side barcode strips */
+    .barcode-strip {
+      position: absolute; top: 0; bottom: 0; width: 36px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 8px 0;
+    }
+    .barcode-strip.left { left: 0; border-right: 1px solid rgba(232,184,75,0.3); background: rgba(0,0,0,0.2); }
+    .barcode-strip.right { right: 0; border-left: 1px solid rgba(232,184,75,0.3); background: rgba(0,0,0,0.2); }
+    .barcode-line { height: 3px; background: var(--gold); opacity: 0.7; margin: 0 4px; border-radius: 1px; }
+    .barcode-line.thin { height: 1px; opacity: 0.4; }
+    .barcode-line.medium { height: 2px; opacity: 0.6; }
+
+    /* Snowflake decorations */
+    .snowflake-bg {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .sf {
+      position: absolute; color: rgba(255,255,255,0.06);
+      font-size: 3rem; user-select: none;
+    }
+
+    /* Main content area */
+    .cert-content {
+      padding: 36px 56px 32px;
+      position: relative; z-index: 1;
+    }
+
+    /* Header row */
+    .cert-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .cert-logo {
+      font-family: 'Oswald', sans-serif; font-size: 1rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold);
+    }
+    .cert-logo span { color: rgba(255,255,255,0.7); }
+    .holly { font-size: 1.4rem; }
+
+    /* Main title */
+    .cert-title-block { text-align: center; margin-bottom: 24px; }
+    .cert-merry {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      color: var(--gold-light);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      line-height: 1;
+    }
+    .cert-getting {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(0.75rem, 2vw, 0.95rem);
+      font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.18em; color: rgba(255,255,255,0.8);
+      margin: 8px 0 4px;
+    }
+    .cert-sport-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(1.6rem, 5vw, 2.6rem);
+      font-weight: 700; text-transform: uppercase;
+      color: var(--white);
+      text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+      line-height: 1.1;
+    }
+    .cert-lessons-word {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      font-weight: 700; text-transform: uppercase;
+      color: var(--gold); letter-spacing: 0.05em;
+    }
+    .cert-with {
+      font-size: 0.9rem; color: rgba(255,255,255,0.7);
+      text-transform: uppercase; letter-spacing: 0.1em; margin-top: 8px;
+    }
+    .cert-coach-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+      font-weight: 700; text-transform: uppercase;
+      color: var(--white); letter-spacing: 0.05em;
+    }
+
+    /* Gold divider */
+    .gold-rule {
+      border: none; height: 2px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      margin: 20px 0;
+    }
+
+    /* Details row */
+    .cert-details {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px; margin-bottom: 20px;
+    }
+    @media (max-width: 540px) { .cert-details { grid-template-columns: 1fr 1fr; } }
+    .detail-box {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(232,184,75,0.3);
+      border-radius: 6px; padding: 12px 14px;
+    }
+    .detail-label {
+      font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.15em; color: var(--gold); margin-bottom: 4px;
+    }
+    .detail-value {
+      font-family: 'Oswald', sans-serif; font-size: 1.05rem;
+      font-weight: 700; color: var(--white);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* NSA badge */
+    .nsa-badge {
+      text-align: center; margin-bottom: 20px;
+    }
+    .nsa-badge-inner {
+      display: inline-block;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(232,184,75,0.4);
+      border-radius: 8px; padding: 8px 20px;
+    }
+    .nsa-text {
+      font-family: 'Oswald', sans-serif; font-size: 1.3rem;
+      font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.15em; color: var(--gold);
+    }
+    .nsa-sub {
+      font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 0.12em; color: rgba(255,255,255,0.6);
+    }
+
+    /* Personal message */
+    .cert-message {
+      background: rgba(0,0,0,0.2);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 6px 6px 0;
+      padding: 12px 16px; margin-bottom: 16px;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.1rem; color: rgba(255,255,255,0.9);
+      line-height: 1.4;
+    }
+
+    /* Sessions circles */
+    .sessions-row {
+      display: flex; gap: 8px; justify-content: center;
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .session-circle {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Oswald', sans-serif; font-size: 0.8rem;
+      font-weight: 700; color: var(--gold);
+    }
+
+    /* Footer row */
+    .cert-footer {
+      display: flex; justify-content: space-between; align-items: flex-end;
+    }
+    .cert-addr { font-size: 0.72rem; color: rgba(255,255,255,0.5); line-height: 1.6; }
+    .cert-phone { font-size: 0.72rem; color: var(--gold); }
+    .cert-expires { font-size: 0.7rem; color: rgba(255,255,255,0.4); text-align: right; }
+
+    /* Screen purchase button */
+    .buy-another {
+      margin-top: 24px; text-align: center;
+    }
+    .buy-another a {
+      display: inline-block; color: var(--gold);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.9rem; text-decoration: none;
+      border-bottom: 1px dashed rgba(232,184,75,0.4);
+      padding-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="screen-only top-bar">
+  <div class="logo-text"><span>NITRO</span> SPORTS ACADEMY</div>
+  <button class="btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+</div>
+
+<div id="stateBox" class="state-box">Loading gift certificate…</div>
+
+<div id="certWrap" class="certificate-wrap" style="display:none;">
+  <div class="cert-outer">
+    <div class="cert-inner">
+
+      <!-- Background snowflakes -->
+      <div class="snowflake-bg">
+        <span class="sf" style="top:5%; left:8%">❄</span>
+        <span class="sf" style="top:12%; right:10%">❅</span>
+        <span class="sf" style="bottom:15%; left:12%">❆</span>
+        <span class="sf" style="bottom:8%; right:8%">❄</span>
+        <span class="sf" style="top:45%; left:5%; font-size:1.5rem">❅</span>
+        <span class="sf" style="top:55%; right:5%; font-size:1.5rem">❆</span>
+      </div>
+
+      <!-- Left barcode strip -->
+      <div class="barcode-strip left" id="leftBarcode"></div>
+      <!-- Right barcode strip -->
+      <div class="barcode-strip right" id="rightBarcode"></div>
+
+      <div class="cert-content">
+
+        <!-- Header -->
+        <div class="cert-header">
+          <div class="cert-logo">NITRO <span>SPORTS ACADEMY</span></div>
+          <span class="holly">🎄</span>
+          <div class="cert-logo"><span>SPRING HILL, TN</span></div>
+        </div>
+
+        <!-- Main title -->
+        <div class="cert-title-block">
+          <div class="cert-merry">Merry Christmas</div>
+          <div class="cert-getting">You're Getting</div>
+          <div class="cert-sport-title" id="cert-sport-title">Baseball</div>
+          <div class="cert-lessons-word" id="cert-lessons-word">Lessons</div>
+          <div class="cert-with">Private One-on-One Instruction With</div>
+          <div class="cert-coach-name">Coach Pedro Hernandez</div>
+        </div>
+
+        <hr class="gold-rule" />
+
+        <!-- Sessions circles -->
+        <div class="sessions-row" id="sessionsRow"></div>
+
+        <!-- Details -->
+        <div class="cert-details">
+          <div class="detail-box">
+            <div class="detail-label">To</div>
+            <div class="detail-value" id="cert-to">—</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">From</div>
+            <div class="detail-value" id="cert-from">—</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">Date</div>
+            <div class="detail-value" id="cert-date">—</div>
+          </div>
+        </div>
+
+        <!-- NSA badge -->
+        <div class="nsa-badge">
+          <div class="nsa-badge-inner">
+            <div class="nsa-text">NSA</div>
+            <div class="nsa-sub">Nitro Sports Academy</div>
+          </div>
+        </div>
+
+        <!-- Personal message -->
+        <div class="cert-message" id="certMessage" style="display:none;"></div>
+
+        <hr class="gold-rule" />
+
+        <!-- Footer -->
+        <div class="cert-footer">
+          <div class="cert-addr">
+            Nitro Sports Academy<br>
+            3710 John Lunn Rd, Ste 2<br>
+            Spring Hill, TN 37174<br>
+            <span class="cert-phone">(615) 870-8077</span>
+          </div>
+          <div class="cert-expires" id="cert-expires"></div>
+        </div>
+
+      </div><!-- /cert-content -->
+    </div><!-- /cert-inner -->
+  </div><!-- /cert-outer -->
+</div><!-- /certificate-wrap -->
+
+<div class="buy-another screen-only" id="buyAnother" style="display:none;">
+  <a href="gift.html">← Purchase another gift certificate</a>
+</div>
+
+<script>
+  const API = 'https://nitrosportsacademy-worker.nicholas-vastano.workers.dev';
+
+  // Generate barcode-style lines
+  function buildBarcode(el) {
+    const patterns = [3,1,2,1,3,2,1,2,1,3,1,2,1,3,2,1,2,1,3,1,2,1];
+    patterns.forEach(type => {
+      const line = document.createElement('div');
+      line.className = 'barcode-line' + (type === 1 ? ' thin' : type === 2 ? ' medium' : '');
+      el.appendChild(line);
+    });
+  }
+  buildBarcode(document.getElementById('leftBarcode'));
+  buildBarcode(document.getElementById('rightBarcode'));
+
+  async function loadCertificate() {
+    const id = new URLSearchParams(location.search).get('id');
+    if (!id) {
+      document.getElementById('stateBox').textContent = 'No certificate ID provided.';
+      return;
+    }
+    try {
+      const res = await fetch(`${API}/gift-certificates/${id}`);
+      if (res.status === 404) throw new Error('Certificate not found.');
+      if (!res.ok) throw new Error(`Error ${res.status}`);
+      const data = await res.json();
+
+      if (data.status === 'pending') {
+        document.getElementById('stateBox').innerHTML = '⏳ Payment not yet confirmed. If you just paid, please wait a moment and refresh the page.';
+        return;
+      }
+
+      // Populate certificate
+      const sport = data.sport ?? 'baseball';
+      const sportLabel = sport.charAt(0).toUpperCase() + sport.slice(1);
+      const sessions = data.sessions ?? 1;
+      const icon = sport === 'softball' ? '🥎' : '⚾';
+
+      document.getElementById('cert-sport-title').textContent = `${icon} ${sportLabel}`;
+      document.getElementById('cert-lessons-word').textContent = sessions === 1 ? 'Lesson' : `${sessions}-Lesson Package`;
+      document.getElementById('cert-to').textContent = data.recipient_name ?? '—';
+      document.getElementById('cert-from').textContent = data.purchaser_name ?? '—';
+
+      // Date: use purchase date, formatted nicely
+      const dateStr = data.created_at ? new Date(data.created_at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' }) : '—';
+      document.getElementById('cert-date').textContent = dateStr;
+
+      // Session circles
+      const row = document.getElementById('sessionsRow');
+      for (let i = 1; i <= sessions; i++) {
+        const circle = document.createElement('div');
+        circle.className = 'session-circle';
+        circle.textContent = i;
+        row.appendChild(circle);
+      }
+
+      // Message
+      if (data.message) {
+        document.getElementById('certMessage').textContent = `"${data.message}"`;
+        document.getElementById('certMessage').style.display = 'block';
+      }
+
+      // Expiry (1 year from purchase)
+      if (data.created_at) {
+        const exp = new Date(data.created_at);
+        exp.setFullYear(exp.getFullYear() + 1);
+        document.getElementById('cert-expires').textContent = `Valid through ${exp.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+      }
+
+      document.getElementById('stateBox').style.display = 'none';
+      document.getElementById('certWrap').style.display = 'block';
+      document.getElementById('buyAnother').style.display = 'block';
+    } catch(e) {
+      document.getElementById('stateBox').textContent = e.message ?? 'Failed to load certificate.';
+    }
+  }
+
+  loadCertificate();
+</script>
+</body>
+</html>

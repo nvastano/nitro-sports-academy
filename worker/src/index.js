@@ -1282,6 +1282,49 @@ var src_default = {
               "UPDATE memberships SET amount_paid=?, amount_due=0, renewal_date=?, status='active', pending_renewal_order_id=NULL WHERE id=?"
             ).bind(price, nextRenewal, renewingMembership.id).run();
           }
+          // Gift certificate payment
+          const giftCert = await env.DB.prepare(
+            "SELECT * FROM gift_certificates WHERE square_order_id=? AND status='pending'"
+          ).bind(payment.order_id).first();
+          if (giftCert) {
+            await env.DB.prepare("UPDATE gift_certificates SET status='paid' WHERE id=?").bind(giftCert.id).run();
+            const certUrl = `https://nitrosportsacademy.com/gift-certificate.html?id=${giftCert.id}`;
+            const sportLabel = (giftCert.sport ?? 'baseball').charAt(0).toUpperCase() + (giftCert.sport ?? 'baseball').slice(1);
+            const sessionsLabel = giftCert.sessions === 1 ? '1 Lesson' : `${giftCert.sessions}-Lesson Package`;
+            try {
+              await fetch("https://api.resend.com/emails", {
+                method: "POST",
+                headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  from: "Nitro Sports Academy <pedro@nitrosportsacademy.com>",
+                  reply_to: ["coach.pedro.tn@gmail.com"],
+                  to: [giftCert.email],
+                  bcc: ["nicholas.vastano@gmail.com", "coach.pedro.tn@gmail.com"],
+                  subject: `🎁 Your Gift Certificate is Ready — Nitro Sports Academy`,
+                  html: `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#0D1321;font-family:Arial,sans-serif;color:#C8CDD9">
+<div style="max-width:560px;margin:0 auto;padding:40px 20px">
+  <div style="font-size:1.1rem;font-weight:700;text-transform:uppercase;color:#fff;margin-bottom:24px"><span style="color:#3d65cc">NITRO</span> SPORTS ACADEMY</div>
+  <div style="background:#1C2540;border-radius:8px;padding:28px;margin-bottom:20px">
+    <h2 style="color:#4ade80;font-size:18px;margin:0 0 16px">🎁 Payment Received — Gift Certificate Ready!</h2>
+    <p style="color:#C8CDD9;margin:0 0 20px">Thank you, ${giftCert.purchaser_name}! Your gift certificate for <strong style="color:#fff">${giftCert.recipient_name}</strong> is ready to print.</p>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
+      <tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">To</td><td style="color:#fff;font-weight:600;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${giftCert.recipient_name}</td></tr>
+      <tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">Sport</td><td style="color:#fff;font-weight:600;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${sportLabel}</td></tr>
+      <tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">Package</td><td style="color:#fff;font-weight:600;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${sessionsLabel}</td></tr>
+      <tr><td style="color:#9AA0B4;padding:8px 0">Amount Paid</td><td style="color:#4ade80;font-weight:700;text-align:right;padding:8px 0">$${(giftCert.amount ?? 0).toFixed(2)}</td></tr>
+    </table>
+    <div style="text-align:center">
+      <a href="${certUrl}" style="display:inline-block;background:#c0392b;color:#E8B84B;font-weight:700;text-decoration:none;padding:14px 32px;border-radius:8px;font-size:1rem;text-transform:uppercase;letter-spacing:0.08em">View & Print Certificate →</a>
+    </div>
+    <p style="color:#9AA0B4;font-size:12px;margin-top:16px;text-align:center">Or copy this link: <a href="${certUrl}" style="color:#3d65cc">${certUrl}</a></p>
+  </div>
+  <p style="color:#9AA0B4;font-size:12px;text-align:center">Questions? Call or text <a href="tel:6158708077" style="color:#3d65cc">(615) 870-8077</a></p>
+</div>
+</body></html>`
+                })
+              });
+            } catch(e) { console.error("Gift cert email error:", e.message); }
+          }
         }
       }
       if (payload.type === "subscription.updated") {
@@ -1345,6 +1388,58 @@ var src_default = {
       }
       return json({ ok: true });
     }
+    // POST /gift-certificates — public, create record + Square payment link
+    if (method === "POST" && path === "/gift-certificates") {
+      const b = await request.json();
+      const { recipient_name, purchaser_name, email, sport, package_type, message } = b;
+      if (!recipient_name || !purchaser_name || !email || !sport || !package_type) return err("Missing required fields");
+      const GIFT_PACKAGES = {
+        single: { name: "Single Baseball/Softball Lesson", sessions: 1, price: 50 },
+        "8pack": { name: "8-Lesson Baseball/Softball Package", sessions: 8, price: 360 }
+      };
+      const pkg = GIFT_PACKAGES[package_type];
+      if (!pkg) return err("Invalid package type");
+      const id = uuid();
+      await env.DB.prepare(
+        `INSERT INTO gift_certificates (id, recipient_name, purchaser_name, email, sport, package_type, sessions, amount, message, status, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,'pending', datetime('now'))`
+      ).bind(id, recipient_name, purchaser_name, email, sport, package_type, pkg.sessions, pkg.price, message ?? null).run();
+      const sportLabel = sport.charAt(0).toUpperCase() + sport.slice(1);
+      const res = await fetch(`${squareBase(env)}/v2/online-checkout/payment-links`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${env.SQUARE_ACCESS_TOKEN}`,
+          "Content-Type": "application/json",
+          "Square-Version": "2024-01-18"
+        },
+        body: JSON.stringify({
+          idempotency_key: uuid(),
+          quick_pay: {
+            name: `NSA Gift Certificate — ${sportLabel} ${pkg.name}`,
+            price_money: { amount: Math.round(pkg.price * 100), currency: "USD" },
+            location_id: env.SQUARE_LOCATION_ID
+          },
+          checkout_options: {
+            redirect_url: `https://nitrosportsacademy.com/gift-certificate.html?id=${id}`
+          },
+          pre_populated_data: { buyer_email: email }
+        })
+      });
+      if (!res.ok) { console.error("Square gift cert link error:", await res.text()); return err("Failed to create payment link", 500); }
+      const data = await res.json();
+      const orderId = data.payment_link.order_id;
+      await env.DB.prepare("UPDATE gift_certificates SET square_order_id=? WHERE id=?").bind(orderId, id).run();
+      return json({ id, payment_link_url: data.payment_link.url }, 201);
+    }
+
+    // GET /gift-certificates/:id — public, fetch for display on certificate page
+    const gcMatch = path.match(/^\/gift-certificates\/([^/]+)$/);
+    if (method === "GET" && gcMatch) {
+      const gc = await env.DB.prepare("SELECT * FROM gift_certificates WHERE id=?").bind(gcMatch[1]).first();
+      if (!gc) return err("Not found", 404);
+      return json(gc);
+    }
+
     // POST /promo-codes/validate — public, check a code and return discount
     if (method === "POST" && path === "/promo-codes/validate") {
       const { code, plan } = await request.json();

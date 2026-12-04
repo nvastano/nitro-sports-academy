@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Lesson Gift | Nitro Sports Academy</title>
+  <meta name="description" content="Give the gift of baseball or softball lessons this Christmas. 8-pack with Coach Pedro at Nitro Sports Academy in Spring Hill, TN." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --christmas-red: #c0392b;
+      --christmas-green: #1a5c2a;
+      --christmas-gold: #E8B84B;
+      --dark: #0D1321;
+      --dark-mid: #161c2d;
+      --card-bg: #1C2540;
+      --blue: #3d65cc;
+      --silver: #C8CDD9;
+      --silver-dark: #9AA0B4;
+      --white: #fff;
+      --font-condensed: 'Barlow Condensed', sans-serif;
+      --font-display: 'Oswald', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--dark); color: var(--silver); font-family: var(--font-condensed); min-height: 100vh; }
+
+    /* Hero */
+    .gift-hero {
+      background: linear-gradient(160deg, #0d1321 0%, #1a2a0d 50%, #0d1321 100%);
+      border-bottom: 2px solid rgba(192,57,43,0.4);
+      padding: 60px 20px 50px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .gift-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(192,57,43,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .snow { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+    .snowflake { position: absolute; top: -10px; color: rgba(255,255,255,0.6); font-size: 1rem; animation: fall linear infinite; }
+    @keyframes fall { to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+
+    .hero-eyebrow {
+      font-family: var(--font-condensed);
+      font-size: 0.85rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.15em;
+      color: var(--christmas-red);
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 700; text-transform: uppercase;
+      color: var(--white); line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .hero-title span { color: var(--christmas-gold); }
+    .hero-sub {
+      font-size: 1.05rem; color: var(--silver);
+      max-width: 520px; margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+    .ticket-preview {
+      display: inline-block;
+      background: linear-gradient(135deg, #8B1A1A 0%, #c0392b 40%, #8B1A1A 100%);
+      border: 3px solid var(--christmas-gold);
+      border-radius: 12px;
+      padding: 18px 32px;
+      font-family: var(--font-display);
+      font-size: 1.1rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--christmas-gold);
+      box-shadow: 0 8px 32px rgba(192,57,43,0.4), 0 0 0 1px rgba(232,184,75,0.3);
+    }
+
+    /* Main layout */
+    .gift-wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+
+    /* Package cards */
+    .packages { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px; }
+    @media (max-width: 540px) { .packages { grid-template-columns: 1fr; } }
+
+    .pkg-card {
+      background: var(--card-bg);
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 28px 24px;
+      cursor: pointer; transition: all 0.2s; position: relative;
+      text-align: center;
+    }
+    .pkg-card:hover { border-color: var(--christmas-gold); transform: translateY(-2px); }
+    .pkg-card.selected {
+      border-color: var(--christmas-gold);
+      background: linear-gradient(135deg, #1C2540, #2a2010);
+      box-shadow: 0 0 0 1px rgba(232,184,75,0.3), 0 8px 32px rgba(232,184,75,0.1);
+    }
+    .pkg-badge {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      background: var(--christmas-green); color: #fff;
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      padding: 4px 14px; border-radius: 20px; white-space: nowrap;
+    }
+    .pkg-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .pkg-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+    .pkg-sessions { font-size: 0.88rem; color: var(--silver-dark); margin-bottom: 14px; }
+    .pkg-price { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--christmas-gold); line-height: 1; }
+    .pkg-per { font-size: 0.8rem; color: var(--silver-dark); margin-top: 4px; }
+    .pkg-savings { font-size: 0.8rem; color: #4ade80; margin-top: 6px; font-weight: 600; }
+    .check-mark {
+      display: none; position: absolute; top: 12px; right: 12px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--christmas-gold); color: #000;
+      font-size: 0.75rem; font-weight: 700;
+      align-items: center; justify-content: center;
+    }
+    .pkg-card.selected .check-mark { display: flex; }
+
+    /* Form card */
+    .form-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 32px;
+      margin-bottom: 24px;
+    }
+    .form-card h2 {
+      font-family: var(--font-display); font-size: 1.3rem; font-weight: 700;
+      color: var(--white); text-transform: uppercase; letter-spacing: 0.05em;
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 540px) { .form-row { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block; font-size: 0.75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--silver-dark); margin-bottom: 6px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%; background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 6px;
+      padding: 11px 14px; color: var(--white); font-size: 0.95rem;
+      font-family: var(--font-condensed); outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--christmas-gold);
+    }
+    .field textarea { resize: vertical; min-height: 80px; }
+    .field select option { background: #1C2540; }
+    .field select { appearance: none; -webkit-appearance: none; cursor: pointer; }
+
+    /* Sport toggle */
+    .sport-toggle { display: flex; gap: 12px; }
+    .sport-btn {
+      flex: 1; padding: 12px; border-radius: 8px;
+      border: 2px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--silver); font-family: var(--font-condensed);
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s; text-align: center;
+    }
+    .sport-btn:hover { border-color: rgba(232,184,75,0.5); }
+    .sport-btn.active {
+      border-color: var(--christmas-gold);
+      background: rgba(232,184,75,0.1);
+      color: var(--christmas-gold);
+    }
+
+    /* Summary box */
+    .summary-box {
+      background: rgba(26,92,42,0.15);
+      border: 1px solid rgba(26,92,42,0.5);
+      border-radius: 10px; padding: 20px 24px; margin-bottom: 24px;
+    }
+    .summary-box h3 {
+      font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+      color: #4ade80; text-transform: uppercase; letter-spacing: 0.05em;
+      margin-bottom: 14px;
+    }
+    .summary-row {
+      display: flex; justify-content: space-between;
+      padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.9rem;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-label { color: var(--silver-dark); }
+    .summary-value { color: var(--white); font-weight: 600; }
+    .summary-total { font-size: 1.1rem; }
+    .summary-total .summary-value { color: var(--christmas-gold); font-size: 1.3rem; }
+
+    /* CTA button */
+    .btn-purchase {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, #c0392b, #8B1A1A);
+      border: none; border-radius: 8px;
+      color: var(--christmas-gold); font-family: var(--font-display);
+      font-size: 1.2rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(192,57,43,0.4);
+    }
+    .btn-purchase:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(192,57,43,0.6);
+    }
+    .btn-purchase:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .err-msg { color: #ff7b7b; font-size: 0.88rem; margin-top: 12px; display: none; }
+    .footnote { font-size: 0.8rem; color: var(--silver-dark); text-align: center; margin-top: 14px; line-height: 1.5; }
+
+    /* Features list */
+    .features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px; margin: 40px 0;
+    }
+    .feature {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 20px;
+      text-align: center;
+    }
+    .feature-icon { font-size: 1.8rem; margin-bottom: 10px; }
+    .feature-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+    .feature-desc { font-size: 0.85rem; color: var(--silver-dark); line-height: 1.4; }
+
+    /* Success */
+    .success-box {
+      display: none; text-align: center;
+      background: var(--card-bg); border: 1px solid rgba(74,222,128,0.3);
+      border-radius: 12px; padding: 48px 32px;
+    }
+    .success-box .icon { font-size: 3rem; margin-bottom: 16px; }
+    .success-box h2 { font-family: var(--font-display); font-size: 1.8rem; color: #4ade80; margin-bottom: 12px; }
+    .success-box p { color: var(--silver); line-height: 1.6; }
+
+    .divider { text-align: center; color: var(--silver-dark); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; margin: 32px 0; position: relative; }
+    .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: rgba(255,255,255,0.1); }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+  </style>
+</head>
+<body>
+
+<header id="main-header">
+  <a class="logo-wrap" href="index.html">
+    <span style="font-family:'Oswald',sans-serif; font-size:1.3rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#fff;">
+      <span style="color:#3d65cc;">NITRO</span> SPORTS ACADEMY
+    </span>
+  </a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="facility.html">Facility</a>
+    <a href="lessons.html">Lessons</a>
+    <a href="membership.html">Membership</a>
+    <a href="schedule.html">Cage Schedule</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="contact.html">Contact Us</a>
+  </nav>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="index.html">Home</a>
+  <a href="facility.html">Facility</a>
+  <a href="lessons.html">Lessons</a>
+  <a href="membership.html">Membership</a>
+  <a href="schedule.html">Cage Schedule</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="contact.html">Contact Us</a>
+</nav>
+
+<!-- Hero -->
+<div class="gift-hero">
+  <div class="snow" id="snow"></div>
+  <div style="position:relative; z-index:1;">
+    <div class="hero-eyebrow">🎄 Christmas Gift Idea</div>
+    <h1 class="hero-title">Give the Gift of<br><span>Baseball &amp; Softball</span></h1>
+    <p class="hero-sub">Give your young athlete something that lasts — private, one-on-one lessons with Coach Pedro at Nitro Sports Academy in Spring Hill, TN.</p>
+    <div class="ticket-preview">🎁 Holiday Lesson Packages — Available Now</div>
+  </div>
+</div>
+
+<div class="gift-wrap">
+
+  <!-- Features -->
+  <div class="features">
+    <div class="feature">
+      <div class="feature-icon">⚾</div>
+      <div class="feature-title">Baseball &amp; Softball</div>
+      <div class="feature-desc">Hitting, pitching, fielding — tailored to your athlete's position and goals</div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">👨‍🏫</div>
+      <div class="feature-title">Coach Pedro</div>
+      <div class="feature-desc">Private, one-on-one instruction with years of coaching experience</div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🖨️</div>
+      <div class="feature-title">Printable Certificate</div>
+      <div class="feature-desc">A gift-ready ticket you can print and put under the Christmas tree</div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📍</div>
+      <div class="feature-title">Spring Hill, TN</div>
+      <div class="feature-desc">Nitro Sports Academy — 3710 John Lunn Rd, Ste 2</div>
+    </div>
+  </div>
+
+  <div class="divider">Choose Your Package</div>
+
+  <!-- Package selection -->
+  <div class="packages">
+    <div class="pkg-card" id="pkg-single" onclick="selectPackage('single')">
+      <div class="check-mark">✓</div>
+      <div class="pkg-icon">⚾</div>
+      <div class="pkg-name">Single Lesson</div>
+      <div class="pkg-sessions">1 private 30-min session</div>
+      <div class="pkg-price">$50</div>
+      <div class="pkg-per">per lesson</div>
+    </div>
+    <div class="pkg-card" id="pkg-8pack" onclick="selectPackage('8pack')">
+      <div class="pkg-badge">🎄 Best Value</div>
+      <div class="check-mark">✓</div>
+      <div class="pkg-icon">🎁</div>
+      <div class="pkg-name">8-Lesson Pack</div>
+      <div class="pkg-sessions">8 private 30-min sessions</div>
+      <div class="pkg-price">$360</div>
+      <div class="pkg-per">$45 per lesson</div>
+      <div class="pkg-savings">Save $40 vs. individual lessons</div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-card" id="formCard" style="display:none;">
+    <h2>🎁 Gift Details</h2>
+
+    <div class="field">
+      <label>Sport *</label>
+      <div class="sport-toggle">
+        <button type="button" class="sport-btn active" id="sport-baseball" onclick="selectSport('baseball')">⚾ Baseball</button>
+        <button type="button" class="sport-btn" id="sport-softball" onclick="selectSport('softball')">🥎 Softball</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field" style="margin-bottom:0">
+        <label>Recipient's Name (To) *</label>
+        <input type="text" id="f-recipient" placeholder="e.g. Tyler Smith" />
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>Your Name (From) *</label>
+        <input type="text" id="f-from" placeholder="e.g. Mom &amp; Dad" />
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:16px">
+      <label>Your Email * (certificate will be sent here)</label>
+      <input type="email" id="f-email" placeholder="your@email.com" />
+    </div>
+
+    <div class="field">
+      <label>Personal Message (optional)</label>
+      <textarea id="f-message" placeholder="e.g. Can't wait to watch you grow this season! Love you."></textarea>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-box" id="summaryBox">
+      <h3>✅ Order Summary</h3>
+      <div class="summary-row"><span class="summary-label">Package</span><span class="summary-value" id="sum-pkg">—</span></div>
+      <div class="summary-row"><span class="summary-label">Sport</span><span class="summary-value" id="sum-sport">Baseball</span></div>
+      <div class="summary-row"><span class="summary-label">To</span><span class="summary-value" id="sum-to">—</span></div>
+      <div class="summary-row"><span class="summary-label">From</span><span class="summary-value" id="sum-from">—</span></div>
+      <div class="summary-row summary-total"><span class="summary-label">Total</span><span class="summary-value" id="sum-total">—</span></div>
+    </div>
+
+    <div class="err-msg" id="errMsg"></div>
+
+    <button class="btn-purchase" id="purchaseBtn" onclick="purchase()">
+      🎄 Purchase Gift Certificate →
+    </button>
+    <p class="footnote">Secure payment via Square. After payment, your printable gift certificate will be emailed to you and available to download immediately.</p>
+  </div>
+
+  <!-- Success (shown after Square redirect) -->
+  <div class="success-box" id="successBox">
+    <div class="icon">🎄</div>
+    <h2>Payment Received!</h2>
+    <p style="margin-bottom:20px">Your gift certificate is on its way. Check your email for the printable version — it'll be ready to put under the tree.</p>
+    <p style="font-size:0.88rem; color:var(--silver-dark)">Questions? Call or text Pedro at <a href="tel:6158708077" style="color:var(--christmas-gold)">(615) 870-8077</a></p>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<footer style="border-top:1px solid rgba(255,255,255,0.08); padding:32px 20px; text-align:center;">
+  <div style="font-family:'Oswald',sans-serif; font-size:1rem; font-weight:700; text-transform:uppercase; color:#fff; margin-bottom:8px;">
+    <span style="color:#3d65cc;">NITRO</span> SPORTS ACADEMY
+  </div>
+  <p style="font-size:0.82rem; color:var(--silver-dark);">3710 John Lunn Rd, Ste 2 · Spring Hill, TN 37174</p>
+  <p style="font-size:0.82rem; color:var(--silver-dark); margin-top:4px;"><a href="tel:6158708077" style="color:var(--silver-dark);">(615) 870-8077</a></p>
+</footer>
+
+<script>
+  const API = 'https://nitrosportsacademy-worker.nicholas-vastano.workers.dev';
+  const PACKAGES = {
+    single: { name: 'Single Lesson', sessions: 1, price: 50 },
+    '8pack': { name: '8-Lesson Package', sessions: 8, price: 360 }
+  };
+
+  let selectedPackage = null;
+  let selectedSport = 'baseball';
+
+  // Snow effect
+  const snow = document.getElementById('snow');
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('span');
+    s.className = 'snowflake';
+    s.textContent = ['❄','❅','❆','✻'][Math.floor(Math.random()*4)];
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDuration = (Math.random() * 6 + 5) + 's';
+    s.style.animationDelay = (Math.random() * 8) + 's';
+    s.style.fontSize = (Math.random() * 0.8 + 0.6) + 'rem';
+    snow.appendChild(s);
+  }
+
+  // Check for payment=success redirect from Square
+  if (new URLSearchParams(location.search).get('payment') === 'success') {
+    document.getElementById('formCard').style.display = 'none';
+    document.querySelector('.packages').style.display = 'none';
+    document.querySelector('.features').style.display = 'none';
+    document.querySelector('.divider').style.display = 'none';
+    document.getElementById('successBox').style.display = 'block';
+  }
+
+  function selectPackage(pkg) {
+    selectedPackage = pkg;
+    document.querySelectorAll('.pkg-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById(`pkg-${pkg}`).classList.add('selected');
+    document.getElementById('formCard').style.display = 'block';
+    updateSummary();
+    document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function selectSport(sport) {
+    selectedSport = sport;
+    document.querySelectorAll('.sport-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`sport-${sport}`).classList.add('active');
+    document.getElementById('sum-sport').textContent = sport.charAt(0).toUpperCase() + sport.slice(1);
+  }
+
+  function updateSummary() {
+    const pkg = PACKAGES[selectedPackage];
+    if (!pkg) return;
+    document.getElementById('sum-pkg').textContent = pkg.name;
+    document.getElementById('sum-sport').textContent = selectedSport.charAt(0).toUpperCase() + selectedSport.slice(1);
+    document.getElementById('sum-to').textContent = document.getElementById('f-recipient').value.trim() || '—';
+    document.getElementById('sum-from').textContent = document.getElementById('f-from').value.trim() || '—';
+    document.getElementById('sum-total').textContent = `$${pkg.price.toFixed(2)}`;
+  }
+
+  ['f-recipient','f-from','f-email','f-message'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateSummary);
+  });
+
+  async function purchase() {
+    const recipient = document.getElementById('f-recipient').value.trim();
+    const from = document.getElementById('f-from').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    const message = document.getElementById('f-message').value.trim();
+    const errEl = document.getElementById('errMsg');
+
+    if (!selectedPackage) { showErr('Please select a package.'); return; }
+    if (!recipient || !from || !email) { showErr('Please fill in all required fields.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr('Please enter a valid email address.'); return; }
+
+    const btn = document.getElementById('purchaseBtn');
+    btn.textContent = 'Creating your order…';
+    btn.disabled = true;
+    errEl.style.display = 'none';
+
+    try {
+      const res = await fetch(`${API}/gift-certificates`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          package: selectedPackage,
+          sport: selectedSport,
+          recipient_name: recipient,
+          purchaser_name: from,
+          purchaser_email: email,
+          message: message || null,
+        })
+      });
+      if (!res.ok) throw new Error(`Error ${res.status}`);
+      const data = await res.json();
+      if (data.payment_link_url) {
+        window.location.href = data.payment_link_url;
+      } else {
+        throw new Error('No payment link returned');
+      }
+    } catch(e) {
+      showErr('Something went wrong. Please try again or call (615) 870-8077.');
+      btn.textContent = '🎄 Purchase Gift Certificate →';
+      btn.disabled = false;
+    }
+  }
+
+  function showErr(msg) {
+    const el = document.getElementById('errMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  // Hamburger menu
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('mobile-nav');
+  if (hamburger) hamburger.addEventListener('click', () => {
+    mobileNav.classList.toggle('open');
+    hamburger.classList.toggle('open');
+  });
+</script>
+</body>
+</html>
