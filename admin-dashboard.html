@@ -182,6 +182,7 @@
     <div class="view-tab" onclick="switchView('calendar')">Calendar</div>
     <div class="view-tab" onclick="switchView('marketplace')">Marketplace</div>
     <div class="view-tab" onclick="switchView('promo-codes')">Promo Codes</div>
+    <div class="view-tab" onclick="switchView('gift-certs')">Gift Certs</div>
   </div>
 
   <!-- CLIENTS VIEW -->
@@ -301,6 +302,14 @@
       <button class="btn-add" onclick="openPromoModal()">+ New Code</button>
     </div>
     <div id="promo-content"><div class="loading">Loading…</div></div>
+  </div>
+
+  <!-- GIFT CERTIFICATES VIEW -->
+  <div class="view-panel" id="view-gift-certs">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <h2 style="font-family:'Oswald',sans-serif;font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--white)">Gift Certificates</h2>
+    </div>
+    <div id="gift-certs-content"><div class="loading">Loading…</div></div>
   </div>
 
   <!-- CALENDAR VIEW -->
@@ -454,7 +463,7 @@ function badgeHtml(status) {
 }
 
 function switchView(name) {
-  document.querySelectorAll('.view-tab').forEach((t, i) => t.classList.toggle('active', ['clients','bookings','usage','leads','calendar','marketplace','promo-codes'][i] === name));
+  document.querySelectorAll('.view-tab').forEach((t, i) => t.classList.toggle('active', ['clients','bookings','usage','leads','calendar','marketplace','promo-codes','gift-certs'][i] === name));
   document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
   document.getElementById(`view-${name}`).classList.add('active');
   if (name === 'bookings') loadBookings();
@@ -462,6 +471,7 @@ function switchView(name) {
   if (name === 'calendar') loadCalendar();
   if (name === 'marketplace') loadMarketplace();
   if (name === 'promo-codes') loadPromoCodes();
+  if (name === 'gift-certs') loadGiftCerts();
 }
 
 // ── Usage / Booking Summary ───────────────────────────────────────────────────
@@ -1306,6 +1316,42 @@ async function deleteListing(id) {
 
 let promoCodes = [];
 let editingPromoId = null;
+
+async function loadGiftCerts() {
+  const el = document.getElementById('gift-certs-content');
+  el.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const res = await fetch(`${API}/gift-certificates-admin`, { headers: authHeaders() });
+    if (!res.ok) throw new Error('Failed to load');
+    const certs = await res.json();
+    if (!certs.length) { el.innerHTML = '<p style="color:var(--silver);padding:20px 0">No gift certificates yet.</p>'; return; }
+    const rows = certs.map(c => {
+      const certUrl = `https://nitrosportsacademy.com/gift-certificate.html?id=${c.id}`;
+      const statusColor = c.status === 'paid' ? '#4ade80' : '#facc15';
+      const date = c.created_at ? new Date(c.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+      return `<tr>
+        <td>${date}</td>
+        <td style="font-weight:600;color:#fff">${c.recipient_name ?? '—'}</td>
+        <td>${c.purchaser_name ?? '—'}</td>
+        <td>${c.email ?? '—'}</td>
+        <td style="text-transform:capitalize">${c.sport ?? '—'}</td>
+        <td>${c.sessions === 1 ? 'Single Lesson' : `${c.sessions}-Lesson Pack`}</td>
+        <td style="color:#4ade80;font-weight:700">$${(c.amount ?? 0).toFixed(2)}</td>
+        <td><span style="color:${statusColor};font-weight:700;text-transform:uppercase;font-size:0.78rem">${c.status}</span></td>
+        <td><a href="${certUrl}" target="_blank" style="color:var(--blue-light);font-size:0.82rem;text-decoration:none">View →</a></td>
+      </tr>`;
+    }).join('');
+    el.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr>
+        <th>Date</th><th>To (Recipient)</th><th>From (Purchaser)</th><th>Email</th>
+        <th>Sport</th><th>Package</th><th>Amount</th><th>Status</th><th></th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+  } catch(e) {
+    el.innerHTML = `<p style="color:#ff7b7b;padding:20px 0">Error: ${e.message}</p>`;
+  }
+}
 
 async function loadPromoCodes() {
   const el = document.getElementById('promo-content');

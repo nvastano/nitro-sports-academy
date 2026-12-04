@@ -1291,6 +1291,38 @@ var src_default = {
             const certUrl = `https://nitrosportsacademy.com/gift-certificate.html?id=${giftCert.id}`;
             const sportLabel = (giftCert.sport ?? 'baseball').charAt(0).toUpperCase() + (giftCert.sport ?? 'baseball').slice(1);
             const sessionsLabel = giftCert.sessions === 1 ? '1 Lesson' : `${giftCert.sessions}-Lesson Package`;
+            // Notification email to Pedro (BCC Nick)
+            try {
+              await fetch("https://api.resend.com/emails", {
+                method: "POST",
+                headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  from: "Nitro Sports Academy <pedro@nitrosportsacademy.com>",
+                  to: ["coach.pedro.tn@gmail.com"],
+                  bcc: ["nicholas.vastano@gmail.com"],
+                  subject: `🎁 Gift Certificate Sold — ${sportLabel} ${sessionsLabel} for ${giftCert.recipient_name}`,
+                  html: `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#0D1321;font-family:Arial,sans-serif;color:#C8CDD9">
+<div style="max-width:560px;margin:0 auto;padding:40px 20px">
+  <div style="font-size:1.1rem;font-weight:700;text-transform:uppercase;color:#fff;margin-bottom:24px"><span style="color:#3d65cc">NITRO</span> SPORTS ACADEMY</div>
+  <div style="background:#1C2540;border-radius:8px;padding:28px;margin-bottom:20px">
+    <h2 style="color:#4ade80;font-size:18px;margin:0 0 16px">🎁 Gift Certificate Purchased</h2>
+    <table style="width:100%;border-collapse:collapse">
+      <tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">Recipient</td><td style="color:#fff;font-weight:600;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${giftCert.recipient_name}</td></tr>
+      <tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">Purchased By</td><td style="color:#fff;font-weight:600;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${giftCert.purchaser_name}</td></tr>
+      <tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">Email</td><td style="color:#fff;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${giftCert.email}</td></tr>
+      <tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">Sport</td><td style="color:#fff;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${sportLabel}</td></tr>
+      <tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">Package</td><td style="color:#fff;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${sessionsLabel}</td></tr>
+      ${giftCert.message ? `<tr><td style="color:#9AA0B4;padding:8px 0;border-bottom:1px solid #2B3558">Message</td><td style="color:#fff;text-align:right;padding:8px 0;border-bottom:1px solid #2B3558">${giftCert.message}</td></tr>` : ''}
+      <tr><td style="color:#9AA0B4;padding:8px 0">Amount</td><td style="color:#4ade80;font-weight:700;text-align:right;padding:8px 0">$${(giftCert.amount ?? 0).toFixed(2)}</td></tr>
+    </table>
+  </div>
+  <p style="color:#9AA0B4;font-size:13px;text-align:center">View all gift certificates in the <a href="https://nitrosportsacademy.com/admin-dashboard.html" style="color:#3d65cc">admin dashboard</a>.</p>
+</div>
+</body></html>`
+                })
+              });
+            } catch(e) { console.error("Gift cert Pedro notification error:", e.message); }
+            // Certificate email to purchaser
             try {
               await fetch("https://api.resend.com/emails", {
                 method: "POST",
@@ -1299,7 +1331,7 @@ var src_default = {
                   from: "Nitro Sports Academy <pedro@nitrosportsacademy.com>",
                   reply_to: ["coach.pedro.tn@gmail.com"],
                   to: [giftCert.email],
-                  bcc: ["nicholas.vastano@gmail.com", "coach.pedro.tn@gmail.com"],
+                  bcc: [],
                   subject: `🎁 Your Gift Certificate is Ready — Nitro Sports Academy`,
                   html: `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#0D1321;font-family:Arial,sans-serif;color:#C8CDD9">
 <div style="max-width:560px;margin:0 auto;padding:40px 20px">
@@ -1438,6 +1470,16 @@ var src_default = {
       const gc = await env.DB.prepare("SELECT * FROM gift_certificates WHERE id=?").bind(gcMatch[1]).first();
       if (!gc) return err("Not found", 404);
       return json(gc);
+    }
+
+    // GET /gift-certificates-admin — authenticated, list all for admin dashboard
+    if (method === "GET" && path === "/gift-certificates-admin") {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      const { results } = await env.DB.prepare(
+        "SELECT * FROM gift_certificates ORDER BY created_at DESC LIMIT 200"
+      ).all();
+      return json(results ?? []);
     }
 
     // POST /promo-codes/validate — public, check a code and return discount
