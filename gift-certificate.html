@@ -17,6 +17,9 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* Force background colors/images to print */
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
     @page { size: landscape; margin: 0.4in; }
 
     body {
