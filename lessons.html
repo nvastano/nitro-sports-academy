@@ -227,6 +227,10 @@
     <div class="balance-done-msg" id="balanceDoneMsg" style="display:none">
       Your package is complete! Purchase a new package to book more lessons.
     </div>
+    <div id="sessionHistory" style="display:none;margin-top:16px;border-top:1px solid rgba(255,255,255,0.08);padding-top:14px">
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--silver);margin-bottom:10px">Session History</div>
+      <div id="sessionHistoryList"></div>
+    </div>
   </div>
 
   <!-- No package found -->
@@ -322,6 +326,25 @@
 
       // Done message
       document.getElementById('balanceDoneMsg').style.display = totalRemaining === 0 ? 'block' : 'none';
+
+      // Session history — collect all sessions across packages, sorted newest first
+      const allSessions = pkgs.flatMap(p => (p.sessions ?? []).map(s => ({ ...s, sport: p.sport })));
+      allSessions.sort((a, b) => new Date(b.used_at) - new Date(a.used_at));
+      const histEl = document.getElementById('sessionHistory');
+      const histList = document.getElementById('sessionHistoryList');
+      if (allSessions.length) {
+        histList.innerHTML = allSessions.map((s, i) => {
+          const d = new Date(s.used_at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+          const sport = s.sport ? s.sport.charAt(0).toUpperCase() + s.sport.slice(1) : '';
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.85rem">
+            <span style="color:var(--silver)">Session ${allSessions.length - i}${sport ? ` · ${sport}` : ''}</span>
+            <span style="color:var(--white);font-weight:600">${d}</span>
+          </div>`;
+        }).join('');
+        histEl.style.display = 'block';
+      } else {
+        histEl.style.display = 'none';
+      }
 
       // Show Calendly only if sessions remain
       if (totalRemaining > 0) {

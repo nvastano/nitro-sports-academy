@@ -1481,14 +1481,22 @@ var src_default = {
     }
 
     // ── Lesson Packages ──────────────────────────────────────────────────────
-    // GET /lesson-packages/by-email — public, client self-lookup
+    // GET /lesson-packages/by-email — public, client self-lookup with session history
     if (method === "GET" && path === "/lesson-packages/by-email") {
       const email = url.searchParams.get("email");
       if (!email) return err("email required");
-      const { results } = await env.DB.prepare(
+      const { results: pkgs } = await env.DB.prepare(
         "SELECT * FROM lesson_packages WHERE lower(client_email)=lower(?) ORDER BY created_at ASC"
       ).bind(email.trim()).all();
-      return json(results ?? []);
+      if (!pkgs || !pkgs.length) return json([]);
+      // Attach session history to each package
+      const withHistory = await Promise.all(pkgs.map(async p => {
+        const { results: sessions } = await env.DB.prepare(
+          "SELECT id, used_at FROM lesson_sessions WHERE lesson_package_id=? ORDER BY used_at DESC"
+        ).bind(p.id).all();
+        return { ...p, sessions: sessions ?? [] };
+      }));
+      return json(withHistory);
     }
 
     if (method === "GET" && path === "/lesson-packages") {
