@@ -1481,6 +1481,16 @@ var src_default = {
     }
 
     // ── Lesson Packages ──────────────────────────────────────────────────────
+    // GET /lesson-packages/by-email — public, client self-lookup
+    if (method === "GET" && path === "/lesson-packages/by-email") {
+      const email = url.searchParams.get("email");
+      if (!email) return err("email required");
+      const { results } = await env.DB.prepare(
+        "SELECT * FROM lesson_packages WHERE lower(client_email)=lower(?) ORDER BY created_at ASC"
+      ).bind(email.trim()).all();
+      return json(results ?? []);
+    }
+
     if (method === "GET" && path === "/lesson-packages") {
       const claims = await requireAuth(request, env);
       if (!claims) return err("Unauthorized", 401);
