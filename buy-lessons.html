@@ -236,24 +236,15 @@
 
   <div class="divider">Choose Your Package</div>
 
-  <div class="packages">
-    <div class="pkg-card" id="pkg-single" onclick="selectPackage('single')">
-      <div class="check-mark">✓</div>
-      <div class="pkg-icon">⚾</div>
-      <div class="pkg-name">Single Lesson</div>
-      <div class="pkg-sessions">1 private 30-min session</div>
-      <div class="pkg-price">$50</div>
-      <div class="pkg-per">per lesson</div>
-    </div>
-    <div class="pkg-card" id="pkg-8pack" onclick="selectPackage('8pack')">
-      <div class="pkg-badge">Best Value</div>
-      <div class="check-mark">✓</div>
+  <div class="packages" style="grid-template-columns:1fr;max-width:400px;margin-left:auto;margin-right:auto">
+    <div class="pkg-card selected" id="pkg-8pack" onclick="selectPackage('8pack')">
+      <div class="check-mark" style="display:flex">✓</div>
       <div class="pkg-icon">🏆</div>
       <div class="pkg-name">8-Lesson Pack</div>
-      <div class="pkg-sessions">8 private 30-min sessions</div>
+      <div class="pkg-sessions">8 private 30-min sessions with Coach Pedro</div>
       <div class="pkg-price">$360</div>
       <div class="pkg-per">$45 per lesson</div>
-      <div class="pkg-savings">Save $40 vs. individual lessons</div>
+      <div class="pkg-savings">Save $40 vs. drop-in rate</div>
     </div>
   </div>
 
@@ -326,11 +317,10 @@
 <script>
   const API = 'https://nitro-crm.nicholas-vastano.workers.dev';
   const PACKAGES = {
-    single: { name: 'Single Lesson', sessions: 1, price: 50 },
     '8pack': { name: '8-Lesson Package', sessions: 8, price: 360 }
   };
 
-  let selectedPackage = null;
+  let selectedPackage = '8pack';
   let selectedSport = 'baseball';
 
   if (new URLSearchParams(location.search).get('payment') === 'success') {
@@ -338,6 +328,9 @@
     document.querySelector('.packages').style.display = 'none';
     document.querySelector('.divider').style.display = 'none';
     document.getElementById('successBox').style.display = 'block';
+  } else {
+    document.getElementById('formCard').style.display = 'block';
+    updateSummary();
   }
 
   function selectPackage(pkg) {
