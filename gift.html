@@ -46,13 +46,7 @@
     .snowflake { position: absolute; top: -10px; color: rgba(255,255,255,0.6); font-size: 1rem; animation: fall linear infinite; }
     @keyframes fall { to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
 
-    .hero-eyebrow {
-      font-family: var(--font-condensed);
-      font-size: 0.85rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.15em;
-      color: var(--christmas-red);
-      margin-bottom: 12px;
-    }
+    .hero-eyebrow { display: none; }
     .hero-title {
       font-family: var(--font-display);
       font-size: clamp(2rem, 6vw, 3.5rem);
@@ -280,7 +274,6 @@
 <div class="gift-hero">
   <div class="snow" id="snow"></div>
   <div style="position:relative; z-index:1;">
-    <div class="hero-eyebrow">🎄 Christmas Gift Idea</div>
     <h1 class="hero-title">Give the Gift of<br><span>Baseball &amp; Softball</span></h1>
     <p class="hero-sub">Give your young athlete something that lasts — private, one-on-one lessons with Coach Pedro at Nitro Sports Academy in Spring Hill, TN.</p>
     <div class="ticket-preview">🎁 Holiday Lesson Packages — Available Now</div>
