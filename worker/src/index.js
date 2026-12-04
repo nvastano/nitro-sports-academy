@@ -1489,13 +1489,14 @@ var src_default = {
         "SELECT * FROM lesson_packages WHERE lower(client_email)=lower(?) ORDER BY created_at ASC"
       ).bind(email.trim()).all();
       if (!pkgs || !pkgs.length) return json([]);
-      // Attach session history to each package
-      const withHistory = await Promise.all(pkgs.map(async p => {
+      // Attach session history to each package (sequential — D1 doesn't support concurrent queries)
+      const withHistory = [];
+      for (const p of pkgs) {
         const { results: sessions } = await env.DB.prepare(
           "SELECT id, used_at FROM lesson_sessions WHERE lesson_package_id=? ORDER BY used_at DESC"
         ).bind(p.id).all();
-        return { ...p, sessions: sessions ?? [] };
-      }));
+        withHistory.push({ ...p, sessions: sessions ?? [] });
+      }
       return json(withHistory);
     }
 
