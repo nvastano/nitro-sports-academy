@@ -1393,6 +1393,7 @@ async function loadLessons() {
         <div class="lesson-card-footer">
           <button class="btn-mark-used" onclick="markLessonUsed('${p.id}')" ${isDone ? 'disabled' : ''}>✓ Mark Lesson Used</button>
           <button class="btn-lp-edit" onclick="openLessonModal('${p.id}')">Edit</button>
+          <button class="btn-lp-edit" onclick="deleteLessonPackage('${p.id}')" style="color:#ff7b7b;border-color:#ff7b7b55">Delete</button>
         </div>
       </div>`;
     }).join('');
@@ -1520,13 +1521,34 @@ async function loadGiftCerts() {
           <div><span style="color:#4ade80;font-weight:700">$${(c.amount ?? 0).toFixed(2)}</span></div>
           <div style="grid-column:1/-1;word-break:break-all"><span style="color:var(--silver-dark)">Email:</span> ${c.email ?? '—'}</div>
         </div>
-        <a href="${certUrl}" target="_blank" style="font-size:0.82rem;color:var(--blue-light);text-decoration:none">View Certificate →</a>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <a href="${certUrl}" target="_blank" style="font-size:0.82rem;color:var(--blue-light);text-decoration:none">View Certificate →</a>
+          <button onclick="deleteGiftCert('${c.id}')" style="background:none;border:none;color:#ff7b7b;font-size:0.78rem;cursor:pointer;padding:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:0.06em">Delete</button>
+        </div>
       </div>`;
     }).join('');
     el.innerHTML = cards;
   } catch(e) {
     el.innerHTML = `<p style="color:#ff7b7b;padding:20px 0">Error: ${e.message}</p>`;
   }
+}
+
+async function deleteGiftCert(id) {
+  if (!confirm('Delete this gift certificate? This cannot be undone.')) return;
+  try {
+    const res = await fetch(`${API}/gift-certificates/${id}`, { method: 'DELETE', headers: authHeaders() });
+    if (!res.ok) throw new Error('Failed');
+    loadGiftCerts();
+  } catch(e) { alert('Error deleting: ' + e.message); }
+}
+
+async function deleteLessonPackage(id) {
+  if (!confirm('Delete this lesson package and all its session history? This cannot be undone.')) return;
+  try {
+    const res = await fetch(`${API}/lesson-packages/${id}`, { method: 'DELETE', headers: authHeaders() });
+    if (!res.ok) throw new Error('Failed');
+    loadLessons();
+  } catch(e) { alert('Error deleting: ' + e.message); }
 }
 
 async function loadPromoCodes() {

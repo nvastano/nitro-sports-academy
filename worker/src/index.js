@@ -1596,6 +1596,25 @@ var src_default = {
       return json(results ?? []);
     }
 
+    // DELETE /gift-certificates/:id — authenticated
+    const gcDelMatch = path.match(/^\/gift-certificates\/([^/]+)$/);
+    if (method === "DELETE" && gcDelMatch) {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      await env.DB.prepare("DELETE FROM gift_certificates WHERE id=?").bind(gcDelMatch[1]).run();
+      return json({ ok: true });
+    }
+
+    // DELETE /lesson-packages/:id — authenticated (also deletes sessions)
+    const lpDelMatch = path.match(/^\/lesson-packages\/([^/]+)$/);
+    if (method === "DELETE" && lpDelMatch) {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      await env.DB.prepare("DELETE FROM lesson_sessions WHERE lesson_package_id=?").bind(lpDelMatch[1]).run();
+      await env.DB.prepare("DELETE FROM lesson_packages WHERE id=?").bind(lpDelMatch[1]).run();
+      return json({ ok: true });
+    }
+
     // POST /promo-codes/validate — public, check a code and return discount
     if (method === "POST" && path === "/promo-codes/validate") {
       const { code, plan } = await request.json();
