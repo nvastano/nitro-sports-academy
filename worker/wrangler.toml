@@ -1,0 +1,9 @@
+name = "nitro-crm"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+account_id = "75b5173467463e079180f636c2e57f49"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nitro-crm"
+database_id = "fc56970d-1c2c-4242-bc86-b87c3c5be34d"
