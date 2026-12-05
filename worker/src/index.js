@@ -1208,7 +1208,13 @@ var src_default = {
     if (method === "POST" && path === "/webhooks/square") {
       const rawBody = await request.text();
       const valid = await verifySquareSignature(request, rawBody, env);
-      if (!valid) return err("Invalid signature", 401);
+      if (!valid) {
+        // Try sandbox key as fallback before rejecting
+        const sandboxValid = env.SQUARE_SANDBOX_WEBHOOK_KEY
+          ? await verifySquareSignature({ ...request, headers: request.headers }, rawBody, { ...env, SQUARE_ENV: "sandbox" })
+          : false;
+        if (!sandboxValid) return err("Invalid signature", 401);
+      }
       const payload = JSON.parse(rawBody);
       if (payload.type === "payment.updated" || payload.type === "payment.created") {
         const payment = payload.data?.object?.payment;
