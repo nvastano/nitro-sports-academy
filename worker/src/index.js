@@ -1448,7 +1448,9 @@ var src_default = {
     // POST /gift-certificates — public, create record + Square payment link
     if (method === "POST" && path === "/gift-certificates") {
       const b = await request.json();
-      const { recipient_name, purchaser_name, email, sport, package_type, message } = b;
+      const { recipient_name, purchaser_name, sport, message } = b;
+      const email = b.email ?? b.purchaser_email;
+      const package_type = b.package_type ?? b.package;
       if (!recipient_name || !purchaser_name || !email || !sport || !package_type) return err("Missing required fields");
       const GIFT_PACKAGES = {
         single: { name: "Single Baseball/Softball Lesson", sessions: 1, price: 50 },
