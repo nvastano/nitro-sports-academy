@@ -380,7 +380,8 @@
     errEl.style.display = 'none';
 
     try {
-      const res = await fetch(`${API}/gift-certificates`, {
+      const testParam = new URLSearchParams(location.search).get('test') === '1' ? '?test=1' : '';
+      const res = await fetch(`${API}/gift-certificates${testParam}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
