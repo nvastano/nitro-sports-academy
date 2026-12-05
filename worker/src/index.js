@@ -195,16 +195,28 @@ async function upsertGuestLead(b, env) {
   ).run();
 }
 __name(upsertGuestLead, "upsertGuestLead");
+function isTestMode(env) {
+  return env.SQUARE_ENV !== "production";
+}
+__name(isTestMode, "isTestMode");
 function squareBase(env) {
-  return env.SQUARE_ENV === "production" ? "https://connect.squareup.com" : "https://connect.squareupsandbox.com";
+  return isTestMode(env) ? "https://connect.squareupsandbox.com" : "https://connect.squareup.com";
 }
 __name(squareBase, "squareBase");
+function squareToken(env) {
+  return isTestMode(env) ? (env.SQUARE_SANDBOX_TOKEN ?? env.SQUARE_ACCESS_TOKEN) : env.SQUARE_ACCESS_TOKEN;
+}
+__name(squareToken, "squareToken");
+function squareLocationId(env) {
+  return isTestMode(env) ? (env.SQUARE_SANDBOX_LOCATION_ID ?? env.SQUARE_LOCATION_ID) : env.SQUARE_LOCATION_ID;
+}
+__name(squareLocationId, "squareLocationId");
 async function createSquarePaymentLink(bookingId, booking, price, duration, env) {
   const cageLabel = CAGE_LABEL[booking.cage] ?? booking.cage;
   const res = await fetch(`${squareBase(env)}/v2/online-checkout/payment-links`, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${env.SQUARE_ACCESS_TOKEN}`,
+      "Authorization": `Bearer ${squareToken(env)}`,
       "Content-Type": "application/json",
       "Square-Version": "2024-01-18"
     },
@@ -213,7 +225,7 @@ async function createSquarePaymentLink(bookingId, booking, price, duration, env)
       quick_pay: {
         name: `${cageLabel} — ${duration} min (${booking.date} ${booking.time})`,
         price_money: { amount: Math.round(price * 100), currency: "USD" },
-        location_id: env.SQUARE_LOCATION_ID
+        location_id: squareLocationId(env)
       },
       checkout_options: {
         redirect_url: `https://nitrosportsacademy.com/schedule.html?payment=success&booking=${bookingId}`
@@ -230,7 +242,7 @@ async function createMembershipPaymentLink(membershipId, planLabel, price, email
   const res = await fetch(`${squareBase(env)}/v2/online-checkout/payment-links`, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${env.SQUARE_ACCESS_TOKEN}`,
+      "Authorization": `Bearer ${squareToken(env)}`,
       "Content-Type": "application/json",
       "Square-Version": "2024-01-18"
     },
@@ -239,7 +251,7 @@ async function createMembershipPaymentLink(membershipId, planLabel, price, email
       quick_pay: {
         name: `Nitro Sports Academy Membership — ${planLabel}`,
         price_money: { amount: Math.round(price * 100), currency: "USD" },
-        location_id: env.SQUARE_LOCATION_ID
+        location_id: squareLocationId(env)
       },
       checkout_options: {
         redirect_url: `https://nitrosportsacademy.com/membership-signup.html?payment=success&membership=${membershipId}`
@@ -258,7 +270,7 @@ async function getOrCreateMonthlyPlanVariationId(env) {
   if (cached) return cached.value;
   const res = await fetch(`${squareBase(env)}/v2/catalog/object`, {
     method: "POST",
-    headers: { "Authorization": `Bearer ${env.SQUARE_ACCESS_TOKEN}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" },
+    headers: { "Authorization": `Bearer ${squareToken(env)}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" },
     body: JSON.stringify({
       idempotency_key: "nitro-monthly-plan-v1",
       object: {
@@ -291,7 +303,7 @@ async function getOrCreateFamilyMonthlyPlanVariationId(env) {
   if (cached) return cached.value;
   const res = await fetch(`${squareBase(env)}/v2/catalog/object`, {
     method: "POST",
-    headers: { "Authorization": `Bearer ${env.SQUARE_ACCESS_TOKEN}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" },
+    headers: { "Authorization": `Bearer ${squareToken(env)}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" },
     body: JSON.stringify({
       idempotency_key: "nitro-monthly-family-plan-v1",
       object: {
@@ -322,7 +334,7 @@ async function getOrCreateFamilyMonthlyPlanVariationId(env) {
 async function createSquareCustomer(first_name, last_name, email, phone, env) {
   const res = await fetch(`${squareBase(env)}/v2/customers`, {
     method: "POST",
-    headers: { "Authorization": `Bearer ${env.SQUARE_ACCESS_TOKEN}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" },
+    headers: { "Authorization": `Bearer ${squareToken(env)}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" },
     body: JSON.stringify({ idempotency_key: uuid(), given_name: first_name, family_name: last_name, email_address: email, phone_number: phone ?? undefined })
   });
   if (!res.ok) throw new Error(`Square customer error ${res.status}: ${await res.text()}`);
@@ -338,7 +350,7 @@ async function createSquareCardOnFile(customerId, sourceId, verificationToken, e
   console.log("has verification_token:", !!verificationToken);
   const res = await fetch(endpoint, {
     method: "POST",
-    headers: { "Authorization": `Bearer ${env.SQUARE_ACCESS_TOKEN}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" },
+    headers: { "Authorization": `Bearer ${squareToken(env)}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" },
     body: JSON.stringify(body)
   });
   if (!res.ok) {
@@ -351,10 +363,10 @@ async function createSquareCardOnFile(customerId, sourceId, verificationToken, e
 async function createSquareSubscription(customerId, cardId, planVariationId, env) {
   const res = await fetch(`${squareBase(env)}/v2/subscriptions`, {
     method: "POST",
-    headers: { "Authorization": `Bearer ${env.SQUARE_ACCESS_TOKEN}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" },
+    headers: { "Authorization": `Bearer ${squareToken(env)}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" },
     body: JSON.stringify({
       idempotency_key: uuid(),
-      location_id: env.SQUARE_LOCATION_ID,
+      location_id: squareLocationId(env),
       plan_variation_id: planVariationId,
       customer_id: customerId,
       card_id: cardId,
@@ -790,6 +802,10 @@ var src_default = {
     const url = new URL(request.url);
     const method = request.method;
     const path = url.pathname;
+    // Test mode: ?test=1 forces sandbox Square credentials
+    if (url.searchParams.get("test") === "1") {
+      env = { ...env, SQUARE_ENV: "sandbox" };
+    }
     if (method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
     if (method === "POST" && path === "/auth/login") {
       const { username, password } = await request.json();
@@ -925,7 +941,7 @@ var src_default = {
       return json(results);
     }
     if (method === "GET" && path === "/public-config") {
-      return json({ square_app_id: env.SQUARE_APP_ID, square_location_id: env.SQUARE_LOCATION_ID, square_env: env.SQUARE_ENV ?? "sandbox" });
+      return json({ square_app_id: env.SQUARE_APP_ID, square_location_id: squareLocationId(env), square_env: env.SQUARE_ENV ?? "sandbox" });
     }
     if (method === "POST" && path === "/membership-signup") {
       const b = await request.json();
@@ -1448,7 +1464,7 @@ var src_default = {
       const res = await fetch(`${squareBase(env)}/v2/online-checkout/payment-links`, {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${env.SQUARE_ACCESS_TOKEN}`,
+          "Authorization": `Bearer ${squareToken(env)}`,
           "Content-Type": "application/json",
           "Square-Version": "2024-01-18"
         },
@@ -1457,7 +1473,7 @@ var src_default = {
           quick_pay: {
             name: `NSA Gift Certificate — ${sportLabel} ${pkg.name}`,
             price_money: { amount: Math.round(pkg.price * 100), currency: "USD" },
-            location_id: env.SQUARE_LOCATION_ID
+            location_id: squareLocationId(env)
           },
           checkout_options: {
             redirect_url: `https://nitrosportsacademy.com/gift-certificate.html?id=${id}`
@@ -2175,7 +2191,7 @@ var src_default = {
         if (!m.square_subscription_id) return err("No active subscription to cancel", 400);
         const res = await fetch(`${squareBase(env)}/v2/subscriptions/${m.square_subscription_id}/cancel`, {
           method: "POST",
-          headers: { "Authorization": `Bearer ${env.SQUARE_ACCESS_TOKEN}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" }
+          headers: { "Authorization": `Bearer ${squareToken(env)}`, "Content-Type": "application/json", "Square-Version": "2024-01-18" }
         });
         if (!res.ok) return err(`Square cancel error ${res.status}: ${await res.text()}`, 502);
         await env.DB.prepare("UPDATE memberships SET status='expired', square_subscription_id=NULL WHERE id=?").bind(mid).run();
@@ -2418,7 +2434,7 @@ var src_default = {
         if (clientRow?.square_subscription_id && clientRow?.square_customer_id) {
           try {
             const sqRes = await fetch(`${squareBase(env)}/v2/payments?customer_id=${clientRow.square_customer_id}&sort_order=DESC&limit=50`, {
-              headers: { "Authorization": `Bearer ${env.SQUARE_ACCESS_TOKEN}`, "Square-Version": "2024-01-18" }
+              headers: { "Authorization": `Bearer ${squareToken(env)}`, "Square-Version": "2024-01-18" }
             });
             if (sqRes.ok) {
               const sqData = await sqRes.json();
