@@ -466,9 +466,10 @@ async function verifySquareSignature(request, rawBody, env) {
   const signature = request.headers.get("x-square-hmacsha256-signature");
   if (!signature) return false;
   const notificationUrl = `https://${request.headers.get("host") ?? "nitro-crm.nicholas-vastano.workers.dev"}/webhooks/square`;
+  const sigKey = isTestMode(env) ? (env.SQUARE_SANDBOX_WEBHOOK_KEY ?? env.SQUARE_WEBHOOK_SIGNATURE_KEY) : env.SQUARE_WEBHOOK_SIGNATURE_KEY;
   const key = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(env.SQUARE_WEBHOOK_SIGNATURE_KEY),
+    new TextEncoder().encode(sigKey),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"]
@@ -1209,7 +1210,7 @@ var src_default = {
       const valid = await verifySquareSignature(request, rawBody, env);
       if (!valid) return err("Invalid signature", 401);
       const payload = JSON.parse(rawBody);
-      if (payload.type === "payment.updated") {
+      if (payload.type === "payment.updated" || payload.type === "payment.created") {
         const payment = payload.data?.object?.payment;
         if (payment?.status === "COMPLETED" && payment.order_id) {
           const booking = await env.DB.prepare(
