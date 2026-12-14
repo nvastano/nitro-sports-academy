@@ -1615,6 +1615,52 @@ var src_default = {
       return json({ ok: true });
     }
 
+    // GET /reports — authenticated, aggregated stats for dashboard
+    if (method === "GET" && path === "/reports") {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+
+      const [membersByType, membersByStatus, monthlyRevenue, renewalsNext30, newMembersLast6mo] = await Promise.all([
+        env.DB.prepare(`
+          SELECT type, COUNT(*) as count FROM memberships
+          WHERE status='active' GROUP BY type ORDER BY count DESC
+        `).all(),
+        env.DB.prepare(`
+          SELECT status, COUNT(*) as count FROM memberships GROUP BY status
+        `).all(),
+        env.DB.prepare(`
+          SELECT strftime('%Y-%m', start_date) as month, SUM(amount_paid) as revenue, COUNT(*) as new_members
+          FROM memberships WHERE start_date >= date('now','-6 months') GROUP BY month ORDER BY month
+        `).all(),
+        env.DB.prepare(`
+          SELECT COUNT(*) as count FROM memberships
+          WHERE status='active' AND renewal_date BETWEEN date('now') AND date('now','+30 days')
+        `).first(),
+        env.DB.prepare(`
+          SELECT strftime('%Y-%m', start_date) as month, COUNT(*) as count
+          FROM memberships WHERE start_date >= date('now','-6 months') GROUP BY month ORDER BY month
+        `).all(),
+      ]);
+
+      const totalRevenue = await env.DB.prepare(
+        `SELECT SUM(amount_paid) as total FROM memberships WHERE status='active'`
+      ).first();
+      const mrr = await env.DB.prepare(
+        `SELECT SUM(CASE WHEN type IN ('individual','family_2','family_3plus') THEN amount_paid ELSE 0 END) as mrr
+         FROM memberships WHERE status='active' AND square_subscription_id IS NOT NULL`
+      ).first();
+
+      return json({
+        membersByType: membersByType.results,
+        membersByStatus: membersByStatus.results,
+        monthlyRevenue: monthlyRevenue.results,
+        newMembersLast6mo: newMembersLast6mo.results,
+        renewalsNext30: renewalsNext30?.count ?? 0,
+        mrr: mrr?.mrr ?? 0,
+        totalRevenuePaid: totalRevenue?.total ?? 0,
+      });
+    }
+
     // POST /promo-codes/validate — public, check a code and return discount
     if (method === "POST" && path === "/promo-codes/validate") {
       const { code, plan } = await request.json();

@@ -166,6 +166,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Nitro Admin" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
 
@@ -208,6 +209,7 @@
     <div class="view-tab" onclick="switchView('promo-codes')">Promo Codes</div>
     <div class="view-tab" onclick="switchView('gift-certs')">Gift Certs</div>
     <div class="view-tab" onclick="switchView('lessons')">Lessons</div>
+    <div class="view-tab" onclick="switchView('reports')">Reports</div>
   </div>
 
   <!-- CLIENTS VIEW -->
@@ -344,6 +346,11 @@
       <button class="btn-add" onclick="openLessonModal()">+ Add Package</button>
     </div>
     <div id="lessons-content"><div class="loading">Loading…</div></div>
+  </div>
+
+  <!-- REPORTS VIEW -->
+  <div class="view-panel" id="view-reports">
+    <div id="reports-content"><div class="loading">Loading…</div></div>
   </div>
 
   <!-- CALENDAR VIEW -->
@@ -497,7 +504,7 @@ function badgeHtml(status) {
 }
 
 function switchView(name) {
-  document.querySelectorAll('.view-tab').forEach((t, i) => t.classList.toggle('active', ['clients','bookings','usage','leads','calendar','marketplace','promo-codes','gift-certs','lessons'][i] === name));
+  document.querySelectorAll('.view-tab').forEach((t, i) => t.classList.toggle('active', ['clients','bookings','usage','leads','calendar','marketplace','promo-codes','gift-certs','lessons','reports'][i] === name));
   document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
   document.getElementById(`view-${name}`).classList.add('active');
   if (name === 'bookings') loadBookings();
@@ -507,6 +514,7 @@ function switchView(name) {
   if (name === 'promo-codes') loadPromoCodes();
   if (name === 'gift-certs') loadGiftCerts();
   if (name === 'lessons') loadLessons();
+  if (name === 'reports') loadReports();
 }
 
 // ── Usage / Booking Summary ───────────────────────────────────────────────────
@@ -1490,6 +1498,125 @@ async function saveLessonPackage() {
     closeLessonModal();
     loadLessons();
   } catch(e) { alert('Error: ' + e.message); }
+}
+
+// ── Reports ───────────────────────────────────────────────────────────────────
+let reportCharts = {};
+async function loadReports() {
+  const el = document.getElementById('reports-content');
+  el.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const res = await fetch(`${API}/reports`, { headers: authHeaders() });
+    if (!res.ok) throw new Error('Failed to load');
+    const d = await res.json();
+
+    const typeLabels = { individual: 'Individual', family_2: 'Family (2)', family_3plus: 'Family (3+)' };
+    const typeColors = ['#3B82F6','#E8B84B','#4ADE80','#A78BFA','#F87171'];
+
+    const statusMap = {};
+    (d.membersByStatus || []).forEach(r => statusMap[r.status] = r.count);
+    const active = statusMap.active || 0;
+    const expired = statusMap.expired || 0;
+    const pending = statusMap.pending || 0;
+    const totalMembers = active + expired + pending;
+    const mrr = Number(d.mrr || 0).toFixed(2);
+
+    const months = (d.monthlyRevenue || []).map(r => r.month);
+    const revenues = (d.monthlyRevenue || []).map(r => Number(r.revenue || 0));
+    const newMo = (d.newMembersLast6mo || []).map(r => ({ month: r.month, count: r.count }));
+    const newMap = {};
+    newMo.forEach(r => newMap[r.month] = r.count);
+    const newCounts = months.map(m => newMap[m] || 0);
+
+    el.innerHTML = `
+      <h2 style="font-family:'Oswald',sans-serif;font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--white);margin-bottom:20px">Reports & Analytics</h2>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:28px">
+        <div style="background:var(--dark-mid);border:1px solid rgba(43,79,168,0.3);border-radius:8px;padding:14px;text-align:center">
+          <div style="font-family:'Oswald',sans-serif;font-size:1.8rem;font-weight:700;color:var(--blue-light)">${active}</div>
+          <div style="font-size:0.72rem;color:var(--silver);text-transform:uppercase;letter-spacing:0.07em;margin-top:4px">Active Members</div>
+        </div>
+        <div style="background:var(--dark-mid);border:1px solid rgba(43,79,168,0.3);border-radius:8px;padding:14px;text-align:center">
+          <div style="font-family:'Oswald',sans-serif;font-size:1.8rem;font-weight:700;color:#4ADE80">$${mrr}</div>
+          <div style="font-size:0.72rem;color:var(--silver);text-transform:uppercase;letter-spacing:0.07em;margin-top:4px">Auto-Pay MRR</div>
+        </div>
+        <div style="background:var(--dark-mid);border:1px solid rgba(43,79,168,0.3);border-radius:8px;padding:14px;text-align:center">
+          <div style="font-family:'Oswald',sans-serif;font-size:1.8rem;font-weight:700;color:var(--gold)">${d.renewalsNext30}</div>
+          <div style="font-size:0.72rem;color:var(--silver);text-transform:uppercase;letter-spacing:0.07em;margin-top:4px">Renewals Next 30d</div>
+        </div>
+        <div style="background:var(--dark-mid);border:1px solid rgba(43,79,168,0.3);border-radius:8px;padding:14px;text-align:center">
+          <div style="font-family:'Oswald',sans-serif;font-size:1.8rem;font-weight:700;color:#F87171">${expired}</div>
+          <div style="font-size:0.72rem;color:var(--silver);text-transform:uppercase;letter-spacing:0.07em;margin-top:4px">Expired</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px">
+        <div style="background:var(--dark-mid);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--silver);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px">Members by Type</div>
+          <canvas id="chart-type" height="200"></canvas>
+        </div>
+        <div style="background:var(--dark-mid);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--silver);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px">Status Breakdown</div>
+          <canvas id="chart-status" height="200"></canvas>
+        </div>
+      </div>
+
+      <div style="background:var(--dark-mid);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px;margin-bottom:24px">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--silver);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px">Revenue — Last 6 Months</div>
+        <canvas id="chart-revenue" height="120"></canvas>
+      </div>
+
+      <div style="background:var(--dark-mid);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--silver);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px">New Members — Last 6 Months</div>
+        <canvas id="chart-new" height="120"></canvas>
+      </div>
+    `;
+
+    Object.values(reportCharts).forEach(c => c.destroy());
+    reportCharts = {};
+
+    const chartDefaults = { color: '#9AA0B4', borderColor: 'rgba(255,255,255,0.08)' };
+    Chart.defaults.color = '#9AA0B4';
+
+    reportCharts.type = new Chart(document.getElementById('chart-type'), {
+      type: 'doughnut',
+      data: {
+        labels: (d.membersByType || []).map(r => typeLabels[r.type] ?? r.type),
+        datasets: [{ data: (d.membersByType || []).map(r => r.count), backgroundColor: typeColors, borderWidth: 0 }]
+      },
+      options: { plugins: { legend: { position: 'bottom', labels: { color: '#9AA0B4', padding: 12 } } }, cutout: '65%' }
+    });
+
+    reportCharts.status = new Chart(document.getElementById('chart-status'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Active', 'Expired', 'Pending'],
+        datasets: [{ data: [active, expired, pending], backgroundColor: ['#4ADE80','#F87171','#E8B84B'], borderWidth: 0 }]
+      },
+      options: { plugins: { legend: { position: 'bottom', labels: { color: '#9AA0B4', padding: 12 } } }, cutout: '65%' }
+    });
+
+    reportCharts.revenue = new Chart(document.getElementById('chart-revenue'), {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [{ label: 'Revenue ($)', data: revenues, backgroundColor: 'rgba(59,130,246,0.7)', borderRadius: 4 }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,255,255,0.05)' } }, y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => '$'+v } } } }
+    });
+
+    reportCharts.new = new Chart(document.getElementById('chart-new'), {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [{ label: 'New Members', data: newCounts, backgroundColor: 'rgba(232,184,75,0.7)', borderRadius: 4 }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,255,255,0.05)' } }, y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { stepSize: 1 } } } }
+    });
+
+  } catch(e) {
+    el.innerHTML = `<p style="color:#ff7b7b;padding:20px 0">Error: ${e.message}</p>`;
+  }
 }
 
 async function loadGiftCerts() {
