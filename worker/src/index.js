@@ -1622,11 +1622,11 @@ var src_default = {
 
       const [membersByType, membersByStatus, monthlyRevenue, renewalsNext30, newMembersLast6mo] = await Promise.all([
         env.DB.prepare(`
-          SELECT type, COUNT(*) as count FROM memberships
+          SELECT type, COUNT(DISTINCT client_id) as count FROM memberships
           WHERE status='active' GROUP BY type ORDER BY count DESC
         `).all(),
         env.DB.prepare(`
-          SELECT status, COUNT(*) as count FROM memberships GROUP BY status
+          SELECT status, COUNT(DISTINCT client_id) as count FROM memberships GROUP BY status
         `).all(),
         env.DB.prepare(`
           SELECT strftime('%Y-%m', start_date) as month, SUM(amount_paid) as revenue, COUNT(*) as new_members
