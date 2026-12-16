@@ -123,6 +123,7 @@
     padding: 14px 16px; border-radius: 10px; border-left: 4px solid;
   }
   .lane-slot.booked { background: rgba(43,79,168,0.25); border-color: var(--blue-light); }
+  .lane-slot.booked-now { background: rgba(43,79,168,0.4); border-color: var(--blue-light); box-shadow: 0 0 12px rgba(91,141,239,0.25); }
   .lane-slot.open { background: rgba(74,222,128,0.08); border-color: #4ADE80; }
   .lane-slot.pedro { background: rgba(232,184,75,0.12); border-color: var(--gold); }
   .lane-slot-time { font-size: 0.8rem; color: var(--silver); letter-spacing: 0.08em; margin-bottom: 4px; }
@@ -407,6 +408,25 @@ function addMins(time24, mins) {
   return `${String(nh).padStart(2,'0')}:${String(nm).padStart(2,'0')}`;
 }
 
+function nowMinutesCT() {
+  const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Chicago' });
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function timeToMinutes(timeStr) {
+  // handles "5:30 PM" or "17:30"
+  if (timeStr.includes('AM') || timeStr.includes('PM')) {
+    let [t, ap] = timeStr.split(' ');
+    let [h, m] = t.split(':').map(Number);
+    if (ap === 'PM' && h !== 12) h += 12;
+    if (ap === 'AM' && h === 12) h = 0;
+    return h * 60 + m;
+  }
+  const [h, m] = timeStr.split(':').map(Number);
+  return h * 60 + m;
+}
+
 async function loadLaneBoard() {
   try {
     const bookings = await fetch(`${API}/bookings/today`).then(r => r.json());
@@ -417,25 +437,45 @@ async function loadLaneBoard() {
       if (byLane[lane]) byLane[lane].push(b);
     });
 
+    const nowMins = nowMinutesCT();
+
     LANES.forEach(lane => {
       const el = document.getElementById(`lane-${lane}`);
       if (!el) return;
       const slots = byLane[lane];
-      if (!slots.length) {
-        el.innerHTML = `<div class="lane-slot open"><div class="lane-slot-name">Available</div></div>`;
-        return;
+
+      // Check if any booking covers right now
+      const currentlyBooked = slots.some(b => {
+        const start = timeToMinutes(b.time);
+        const end = start + (b.duration || 30);
+        return nowMins >= start && nowMins < end;
+      });
+
+      let html = '';
+
+      if (!currentlyBooked) {
+        html += `<div class="lane-slot open">
+          <div class="lane-slot-name">Available</div>
+          <div class="lane-slot-time" style="color:var(--green);margin-top:4px">Open to book now</div>
+        </div>`;
       }
-      el.innerHTML = slots.map(b => {
+
+      html += slots.map(b => {
         const isPedro = /^pedro$/i.test(b.player_name.trim());
-        const cls = isPedro ? 'pedro' : 'booked';
+        const start = timeToMinutes(b.time);
         const dur = b.duration || 30;
+        const end = start + dur;
+        const isNow = nowMins >= start && nowMins < end;
+        const cls = isPedro ? 'pedro' : isNow ? 'booked-now' : 'booked';
         const timeEnd = fmt12(addMins(b.time, dur));
         const timeStart = fmt12(b.time);
         return `<div class="lane-slot ${cls}">
-          <div class="lane-slot-time">${timeStart} – ${timeEnd}</div>
+          <div class="lane-slot-time">${timeStart} – ${timeEnd}${isNow ? ' <span style="color:var(--green);font-weight:700">● NOW</span>' : ''}</div>
           <div class="lane-slot-name">${b.player_name}</div>
         </div>`;
       }).join('');
+
+      el.innerHTML = html;
     });
   } catch(e) {
     LANES.forEach(lane => {
