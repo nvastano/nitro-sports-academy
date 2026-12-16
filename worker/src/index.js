@@ -1947,6 +1947,15 @@ var src_default = {
       return json({ ok: true, id }, 201);
     }
 
+    // GET /bookings/today — public, for TV lane display
+    if (method === "GET" && path === "/bookings/today") {
+      const today = todayCT();
+      const { results } = await env.DB.prepare(
+        `SELECT player_name, cage_assigned, time, duration, status, payment_status FROM bookings WHERE date=? AND status IN ('confirmed','pending') ORDER BY time ASC`
+      ).bind(today).all();
+      return json(results);
+    }
+
     // ── Promo Codes (admin-only) ────────────────────────────────────────────
     // Note: validate endpoint is public (above); CRUD is admin-only (below auth gate)
 
@@ -2757,15 +2766,6 @@ var src_default = {
       const { results } = await env.DB.prepare(`SELECT * FROM waivers ORDER BY signed_at DESC`).all();
       return json(results);
     }
-    // GET /bookings/today — public, for TV lane display
-    if (method === "GET" && path === "/bookings/today") {
-      const today = todayCT();
-      const { results } = await env.DB.prepare(
-        `SELECT player_name, cage_assigned, time, duration, status, payment_status FROM bookings WHERE date=? AND status IN ('confirmed','pending') ORDER BY time ASC`
-      ).bind(today).all();
-      return json(results);
-    }
-
     if (method === "GET" && path === "/bookings") {
       const status = url.searchParams.get("status") ?? "";
       const date = url.searchParams.get("date") ?? "";
