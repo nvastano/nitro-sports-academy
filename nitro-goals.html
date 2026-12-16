@@ -150,33 +150,24 @@
 </header>
 
 <div class="cat-bar" id="cat-bar">
-  <div class="cat-btn active" data-sport="baseball" data-type="exit_velo" data-sex="male" onclick="selectCat(this)">
-    <span class="sport-icon">⚾</span>Boys Baseball<br>Exit Velocity
+  <div class="cat-btn active" data-sport="baseball" data-type="exit_velo" onclick="selectCat(this)">
+    <span class="sport-icon">⚾</span>Baseball<br>Exit Velocity
   </div>
-  <div class="cat-btn" data-sport="baseball" data-type="exit_velo" data-sex="female" onclick="selectCat(this)">
-    <span class="sport-icon">⚾</span>Girls Baseball<br>Exit Velocity
+  <div class="cat-btn" data-sport="softball" data-type="exit_velo" onclick="selectCat(this)">
+    <span class="sport-icon">🥎</span>Softball<br>Exit Velocity
   </div>
-  <div class="cat-btn" data-sport="softball" data-type="exit_velo" data-sex="female" onclick="selectCat(this)">
-    <span class="sport-icon">🥎</span>Girls Softball<br>Exit Velocity
+  <div class="cat-btn" data-sport="baseball" data-type="pitch_speed" onclick="selectCat(this)">
+    <span class="sport-icon">⚾</span>Baseball<br>Pitch Speed
   </div>
-  <div class="cat-btn" data-sport="softball" data-type="exit_velo" data-sex="male" onclick="selectCat(this)">
-    <span class="sport-icon">🥎</span>Boys Softball<br>Exit Velocity
-  </div>
-  <div class="cat-btn" data-sport="baseball" data-type="pitch_speed" data-sex="male" onclick="selectCat(this)">
-    <span class="sport-icon">⚾</span>Boys Baseball<br>Pitch Speed
-  </div>
-  <div class="cat-btn" data-sport="baseball" data-type="pitch_speed" data-sex="female" onclick="selectCat(this)">
-    <span class="sport-icon">⚾</span>Girls Baseball<br>Pitch Speed
-  </div>
-  <div class="cat-btn" data-sport="softball" data-type="pitch_speed" data-sex="female" onclick="selectCat(this)">
-    <span class="sport-icon">🥎</span>Girls Softball<br>Pitch Speed
+  <div class="cat-btn" data-sport="softball" data-type="pitch_speed" onclick="selectCat(this)">
+    <span class="sport-icon">🥎</span>Softball<br>Pitch Speed
   </div>
 </div>
 <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
 
 <div class="board">
   <div class="leaderboard">
-    <div class="board-title" id="board-title">Boys Baseball — <span class="sport">Exit Velocity</span></div>
+    <div class="board-title" id="board-title">Baseball — <span class="sport">Exit Velocity</span></div>
     <div class="board-subtitle">All-Time Personal Bests · Ranked by Top Speed</div>
     <div class="table-head">
       <div>Rank</div><div>Athlete</div><div style="text-align:right">MPH</div>
@@ -221,7 +212,7 @@ function selectCat(btn) {
   cats.forEach(c => c.classList.remove('active'));
   btn.classList.add('active');
   currentCatIdx = cats.indexOf(btn);
-  loadLeaderboard(btn.dataset.sport, btn.dataset.type, btn.dataset.sex);
+  loadLeaderboard(btn.dataset.sport, btn.dataset.type);
   resetProgress();
 }
 
@@ -257,17 +248,16 @@ function rankEmoji(rank) {
   return '#' + rank;
 }
 
-async function loadLeaderboard(sport, type, sex) {
+async function loadLeaderboard(sport, type) {
   const el = document.getElementById('rows');
-  const params = new URLSearchParams({ sport, type, sex });
+  const params = new URLSearchParams({ sport, type });
   try {
     const res = await fetch(`${API}/velocity/leaderboard?${params}`);
     const data = await res.json();
 
     const sportLabel = sport === 'baseball' ? 'Baseball' : 'Softball';
-    const sexLabel = sex === 'male' ? 'Boys' : 'Girls';
     const typeLabel = type === 'exit_velo' ? 'Exit Velocity' : 'Pitch Speed';
-    document.getElementById('board-title').innerHTML = `${sexLabel} ${sportLabel} — <span class="sport">${typeLabel}</span>`;
+    document.getElementById('board-title').innerHTML = `${sportLabel} — <span class="sport">${typeLabel}</span>`;
 
     if (!data.length) {
       el.innerHTML = '<div class="empty">No readings yet for this category</div>';
@@ -307,11 +297,10 @@ async function loadRecentPRs() {
 
     // We'll fetch leaderboard for all categories and show recent high reads
     const cats = [
-      { sport: 'baseball', type: 'exit_velo', sex: 'male' },
-      { sport: 'baseball', type: 'exit_velo', sex: 'female' },
-      { sport: 'softball', type: 'exit_velo', sex: 'female' },
-      { sport: 'softball', type: 'pitch_speed', sex: 'female' },
-      { sport: 'baseball', type: 'pitch_speed', sex: 'male' },
+      { sport: 'baseball', type: 'exit_velo' },
+      { sport: 'softball', type: 'exit_velo' },
+      { sport: 'baseball', type: 'pitch_speed' },
+      { sport: 'softball', type: 'pitch_speed' },
     ];
     const allRows = [];
     for (const c of cats) {
