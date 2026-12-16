@@ -210,7 +210,6 @@
     <div class="view-tab" onclick="switchView('gift-certs')">Gift Certs</div>
     <div class="view-tab" onclick="switchView('lessons')">Lessons</div>
     <div class="view-tab" onclick="switchView('reports')">Reports</div>
-    <div class="view-tab" onclick="switchView('velocity')">Velocity</div>
   </div>
 
   <!-- CLIENTS VIEW -->
@@ -347,49 +346,6 @@
       <button class="btn-add" onclick="openLessonModal()">+ Add Package</button>
     </div>
     <div id="lessons-content"><div class="loading">Loading…</div></div>
-  </div>
-
-  <!-- VELOCITY VIEW -->
-  <div class="view-panel" id="view-velocity">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
-      <h2 style="font-family:'Oswald',sans-serif;font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--white)">Velocity Board</h2>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a href="nitro-goals.html" target="_blank" style="font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:10px 18px;border-radius:6px;background:rgba(255,255,255,0.08);color:var(--white);text-decoration:none;border:1px solid rgba(255,255,255,0.15)">📺 Open TV Board</a>
-        <button class="btn-add" onclick="openVelAthleteModal()">+ Add Athlete</button>
-      </div>
-    </div>
-
-    <!-- Add Reading Form -->
-    <div style="background:var(--dark-mid);border:1px solid rgba(43,79,168,0.3);border-radius:10px;padding:20px;margin-bottom:24px">
-      <div style="font-family:'Oswald',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--silver);margin-bottom:14px">Log New Reading</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 120px auto;gap:10px;align-items:end;flex-wrap:wrap">
-        <div>
-          <label style="font-size:0.75rem;color:var(--silver);text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:4px">Athlete</label>
-          <select id="vel-athlete-select" style="width:100%;background:var(--dark);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:10px 12px;color:var(--white);font-size:0.9rem;font-family:'Barlow Condensed',sans-serif">
-            <option value="">Select athlete…</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:0.75rem;color:var(--silver);text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:4px">Type</label>
-          <select id="vel-type-select" style="width:100%;background:var(--dark);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:10px 12px;color:var(--white);font-size:0.9rem;font-family:'Barlow Condensed',sans-serif">
-            <option value="exit_velo">Exit Velocity</option>
-            <option value="pitch_speed">Pitch Speed</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:0.75rem;color:var(--silver);text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:4px">MPH</label>
-          <input id="vel-mph-input" type="number" min="20" max="120" placeholder="e.g. 72" style="width:100%;background:var(--dark);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:10px 12px;color:var(--white);font-size:0.9rem;font-family:'Barlow Condensed',sans-serif">
-        </div>
-        <div>
-          <label style="font-size:0.75rem;color:var(--silver);text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:4px">Date</label>
-          <input id="vel-date-input" type="date" style="width:100%;background:var(--dark);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:10px 12px;color:var(--white);font-size:0.9rem;font-family:'Barlow Condensed',sans-serif">
-        </div>
-        <button onclick="logVelocityReading()" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;padding:10px 18px;border-radius:6px;background:var(--blue);color:var(--white);border:none;cursor:pointer;white-space:nowrap">Log It</button>
-      </div>
-      <div id="vel-log-result" style="margin-top:10px;font-size:0.85rem"></div>
-    </div>
-
-    <div id="velocity-content"><div class="loading">Loading…</div></div>
   </div>
 
   <!-- REPORTS VIEW -->
@@ -548,7 +504,7 @@ function badgeHtml(status) {
 }
 
 function switchView(name) {
-  document.querySelectorAll('.view-tab').forEach((t, i) => t.classList.toggle('active', ['clients','bookings','usage','leads','calendar','marketplace','promo-codes','gift-certs','lessons','reports','velocity'][i] === name));
+  document.querySelectorAll('.view-tab').forEach((t, i) => t.classList.toggle('active', ['clients','bookings','usage','leads','calendar','marketplace','promo-codes','gift-certs','lessons','reports'][i] === name));
   document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
   document.getElementById(`view-${name}`).classList.add('active');
   if (name === 'bookings') loadBookings();
@@ -559,7 +515,6 @@ function switchView(name) {
   if (name === 'gift-certs') loadGiftCerts();
   if (name === 'lessons') loadLessons();
   if (name === 'reports') loadReports();
-  if (name === 'velocity') loadVelocity();
 }
 
 // ── Usage / Booking Summary ───────────────────────────────────────────────────
@@ -1952,194 +1907,5 @@ setupAddressAutocomplete('address-input', 'address-suggestions');
   </div>
 </div>
 
-<!-- Velocity Athlete Modal -->
-<div class="modal-overlay" id="velAthleteModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <span class="modal-title">Add Athlete</span>
-      <button class="modal-close" onclick="closeVelAthleteModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-group">
-        <label class="form-label">Name</label>
-        <input class="form-input" id="vel-name" placeholder="First Last" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Sport</label>
-        <select class="form-input" id="vel-sport">
-          <option value="baseball">Baseball</option>
-          <option value="softball">Softball</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Sex</label>
-        <select class="form-input" id="vel-sex">
-          <option value="male">Male</option>
-          <option value="female">Female</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Birth Year</label>
-        <input class="form-input" id="vel-birth-year" type="number" placeholder="e.g. 2012" min="2000" max="2025" />
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-cancel" onclick="closeVelAthleteModal()">Cancel</button>
-      <button class="btn-primary" onclick="saveVelAthlete()">Add Athlete</button>
-    </div>
-  </div>
-</div>
-
-<script>
-// ── Velocity Board Admin ──────────────────────────────────────────────────────
-let velAthletes = [];
-
-async function loadVelocity() {
-  const el = document.getElementById('velocity-content');
-  el.innerHTML = '<div class="loading">Loading…</div>';
-  try {
-    const res = await fetch(`${API}/velocity/athletes`, { headers: authHeaders() });
-    velAthletes = await res.json();
-    populateAthleteSelect();
-    if (!velAthletes.length) {
-      el.innerHTML = '<p style="color:var(--silver);padding:20px 0">No athletes yet. Use "+ Add Athlete" to get started.</p>';
-      return;
-    }
-    renderVelocityAthletes(velAthletes);
-  } catch(e) {
-    el.innerHTML = `<p style="color:#ff7b7b;padding:20px 0">Error: ${e.message}</p>`;
-  }
-  // Set today's date on the date input
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
-  document.getElementById('vel-date-input').value = today;
-}
-
-function populateAthleteSelect() {
-  const sel = document.getElementById('vel-athlete-select');
-  const cur = sel.value;
-  sel.innerHTML = '<option value="">Select athlete…</option>' +
-    velAthletes.map(a => `<option value="${a.id}">${a.name} (${a.sport}, ${new Date().getFullYear() - a.birth_year}y)</option>`).join('');
-  if (cur) sel.value = cur;
-}
-
-async function renderVelocityAthletes(athletes) {
-  const el = document.getElementById('velocity-content');
-  // Group by sport
-  const groups = { baseball: [], softball: [] };
-  athletes.forEach(a => (groups[a.sport] || []).push(a));
-  let html = '';
-  for (const [sport, list] of Object.entries(groups)) {
-    if (!list.length) continue;
-    const icon = sport === 'baseball' ? '⚾' : '🥎';
-    html += `<div style="margin-bottom:28px">
-      <div style="font-family:'Oswald',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--silver);margin-bottom:12px">${icon} ${sport.charAt(0).toUpperCase()+sport.slice(1)}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">`;
-    for (const a of list) {
-      const age = new Date().getFullYear() - a.birth_year;
-      html += `<div style="background:var(--dark-mid);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:14px 16px">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start">
-          <div>
-            <div style="font-weight:700;font-size:0.95rem;color:var(--white)">${a.name}</div>
-            <div style="font-size:0.78rem;color:var(--silver)">${age} yrs · ${a.sex === 'male' ? 'Male' : 'Female'}</div>
-          </div>
-          <button onclick="deleteVelAthlete('${a.id}','${a.name}')" style="background:none;border:none;color:#ff7b7b;font-size:0.75rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;padding:0">Delete</button>
-        </div>
-        <div id="vel-history-${a.id}" style="margin-top:10px;font-size:0.78rem;color:var(--silver)">
-          <div class="loading" style="font-size:0.78rem">Loading…</div>
-        </div>
-      </div>`;
-      // async load history
-      loadAthleteHistory(a.id);
-    }
-    html += '</div></div>';
-  }
-  el.innerHTML = html;
-}
-
-async function loadAthleteHistory(id) {
-  const el = document.getElementById(`vel-history-${id}`);
-  if (!el) return;
-  try {
-    const res = await fetch(`${API}/velocity/athletes/${id}/history`, { headers: authHeaders() });
-    const recs = await res.json();
-    if (!recs.length) { el.innerHTML = '<span style="opacity:0.5">No readings yet</span>'; return; }
-    const byType = {};
-    recs.forEach(r => { if (!byType[r.type]) byType[r.type] = []; byType[r.type].push(r); });
-    el.innerHTML = Object.entries(byType).map(([type, readings]) => {
-      const best = Math.max(...readings.map(r => r.mph));
-      const label = type === 'exit_velo' ? 'Exit Velo' : 'Pitch Speed';
-      const latest = readings.slice(0, 3).map(r => `${r.mph}`).join(' → ');
-      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
-        <span>${label}</span>
-        <div style="text-align:right">
-          <span style="font-family:'Oswald',sans-serif;font-size:1.1rem;color:var(--blue-light);font-weight:700">${best}</span>
-          <span style="color:var(--silver);font-size:0.72rem"> mph best</span>
-          <div style="font-size:0.7rem;opacity:0.6">${readings.length} readings</div>
-        </div>
-      </div>`;
-    }).join('');
-  } catch(e) { el.innerHTML = '<span style="color:#ff7b7b">Error</span>'; }
-}
-
-async function logVelocityReading() {
-  const athleteId = document.getElementById('vel-athlete-select').value;
-  const type = document.getElementById('vel-type-select').value;
-  const mph = document.getElementById('vel-mph-input').value;
-  const date = document.getElementById('vel-date-input').value;
-  const result = document.getElementById('vel-log-result');
-  if (!athleteId) { result.innerHTML = '<span style="color:#ff7b7b">Please select an athlete</span>'; return; }
-  if (!mph || isNaN(mph)) { result.innerHTML = '<span style="color:#ff7b7b">Please enter a valid MPH</span>'; return; }
-  try {
-    const res = await fetch(`${API}/velocity/records`, {
-      method: 'POST',
-      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ athlete_id: athleteId, type, mph: parseInt(mph), recorded_at: date })
-    });
-    const data = await res.json();
-    let msg = `<span style="color:#4ADE80">✓ Logged ${mph} mph`;
-    if (data.is_all_time_record) msg += ' 🏆 ALL-TIME RECORD!';
-    else if (data.is_pr) msg += ' ⭐ Personal Record!';
-    msg += '</span>';
-    result.innerHTML = msg;
-    document.getElementById('vel-mph-input').value = '';
-    loadVelocity();
-  } catch(e) {
-    result.innerHTML = `<span style="color:#ff7b7b">Error: ${e.message}</span>`;
-  }
-}
-
-function openVelAthleteModal() {
-  ['vel-name'].forEach(f => document.getElementById(f).value = '');
-  document.getElementById('velAthleteModal').classList.add('open');
-}
-function closeVelAthleteModal() { document.getElementById('velAthleteModal').classList.remove('open'); }
-
-async function saveVelAthlete() {
-  const name = document.getElementById('vel-name').value.trim();
-  const sport = document.getElementById('vel-sport').value;
-  const sex = document.getElementById('vel-sex').value;
-  const birth_year = document.getElementById('vel-birth-year').value;
-  if (!name || !birth_year) { alert('Name and birth year are required'); return; }
-  try {
-    const res = await fetch(`${API}/velocity/athletes`, {
-      method: 'POST',
-      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, sport, sex, birth_year: parseInt(birth_year) })
-    });
-    if (!res.ok) throw new Error('Failed');
-    closeVelAthleteModal();
-    loadVelocity();
-  } catch(e) { alert('Error: ' + e.message); }
-}
-
-async function deleteVelAthlete(id, name) {
-  if (!confirm(`Delete ${name} and all their readings? This cannot be undone.`)) return;
-  try {
-    const res = await fetch(`${API}/velocity/athletes/${id}`, { method: 'DELETE', headers: authHeaders() });
-    if (!res.ok) throw new Error('Failed');
-    loadVelocity();
-  } catch(e) { alert('Error: ' + e.message); }
-}
-</script>
 </body>
 </html>
