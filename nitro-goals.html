@@ -63,13 +63,13 @@
   .board-subtitle { font-size: 1rem; color: var(--silver); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px; }
 
   .table-head {
-    display: grid; grid-template-columns: 60px 1fr 100px 120px 100px;
+    display: grid; grid-template-columns: 60px 1fr 110px 160px;
     padding: 8px 20px; font-size: 0.75rem; color: var(--silver); letter-spacing: 0.12em;
     text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 6px;
   }
   .rows { flex: 1; overflow: hidden; }
   .row {
-    display: grid; grid-template-columns: 60px 1fr 100px 120px 100px;
+    display: grid; grid-template-columns: 60px 1fr 110px 160px;
     padding: 10px 20px; border-radius: 8px; margin-bottom: 5px; align-items: center;
     transition: all 0.4s; opacity: 0; transform: translateX(-20px);
     animation: slideIn 0.4s forwards;
@@ -97,13 +97,11 @@
 
   .mph-unit { font-size: 0.75rem; color: var(--silver); display: block; text-align: right; margin-top: -2px; }
 
-  .badge-cell { display: flex; gap: 6px; justify-content: flex-end; }
-  .badge { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
+  .badge-cell { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+  .badge { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }
   .badge-record { background: var(--gold); color: #000; }
   .badge-pr { background: var(--blue); color: #fff; }
   .badge-new { background: #4ADE80; color: #000; }
-
-  .count-cell { font-size: 0.85rem; color: var(--silver); text-align: right; }
 
   /* Side panel - recent PRs */
   .side-panel {
@@ -202,6 +200,21 @@
   .coach-result.success { background: rgba(74,222,128,0.15); border: 1px solid #4ade80; color: #4ade80; display: block; }
   .coach-result.error { background: rgba(248,113,113,0.15); border: 1px solid #f87171; color: #f87171; display: block; }
   .coach-result.pr { background: rgba(232,184,75,0.15); border: 1px solid var(--gold); color: var(--gold); display: block; font-weight: 700; font-size: 1rem; }
+
+  @media (max-width: 600px) {
+    .coach-panel { width: 100%; }
+    html, body { overflow: auto; }
+    .board { flex-direction: column; }
+    .side-panel { display: none; }
+    .cat-bar { overflow-x: auto; }
+    .cat-btn { min-width: 120px; }
+    .header { padding: 12px 16px; }
+    .logo-text { font-size: 1.3rem; }
+    .leaderboard { padding: 12px 16px; }
+    .board-title { font-size: 1.5rem; }
+    .table-head, .row { grid-template-columns: 50px 1fr 80px 1fr; padding: 8px 10px; }
+    .mph-cell { font-size: 1.4rem; }
+  }
 </style>
 </head>
 <body>
@@ -269,7 +282,7 @@
     <div class="board-subtitle">All-Time Personal Bests · Ranked by Top Speed</div>
     <div class="table-head">
       <div>Rank</div><div>Athlete</div><div style="text-align:right">MPH</div>
-      <div style="text-align:right">Readings</div><div style="text-align:right">Badges</div>
+      <div style="text-align:right">Badges</div>
     </div>
     <div class="rows" id="rows"></div>
   </div>
@@ -371,13 +384,12 @@ async function loadLeaderboard(sport, type) {
         <div class="rank ${rankColor(r.rank)}">${rankEmoji(r.rank)}</div>
         <div>
           <div class="athlete-name">${r.name}</div>
-          <div class="athlete-age">${ageLabel(r.birth_year)}</div>
+          <div class="athlete-age">${ageLabel(r.birth_year)} · ${r.reading_count} reading${r.reading_count !== 1 ? 's' : ''}</div>
         </div>
         <div class="mph-cell">${r.best_mph}<span class="mph-unit">mph</span></div>
-        <div class="count-cell">${r.reading_count} reading${r.reading_count !== 1 ? 's' : ''}</div>
         <div class="badge-cell">
           ${isRecord ? '<span class="badge badge-record">🏆 Record</span>' : ''}
-          ${isNew ? '<span class="badge badge-new">New</span>' : ''}
+          ${isNew ? '<span class="badge badge-new">✦ New</span>' : ''}
         </div>
       </div>`;
     }).join('');
