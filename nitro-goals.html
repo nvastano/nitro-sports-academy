@@ -103,19 +103,33 @@
   .badge-pr { background: var(--blue); color: #fff; }
   .badge-new { background: #4ADE80; color: #000; }
 
-  /* Schedule screen */
-  .schedule-screen { flex: 1; display: none; flex-direction: column; overflow: hidden; position: relative; }
-  .schedule-screen.active { display: flex; }
-  .schedule-frame {
-    flex: 1; border: none; width: 100%; height: 100%;
+  /* Lane board screen */
+  .lane-screen { flex: 1; display: none; flex-direction: column; overflow: hidden; padding: 28px 40px; gap: 20px; }
+  .lane-screen.active { display: flex; }
+  .lane-screen-title {
+    font-family: 'Oswald', sans-serif; font-size: 1.6rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); flex-shrink: 0;
   }
-  .schedule-overlay-label {
-    position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
-    font-family: 'Oswald', sans-serif; font-size: 1rem; font-weight: 700;
-    letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold);
-    background: rgba(11,15,26,0.85); padding: 6px 20px; border-radius: 20px;
-    border: 1px solid rgba(232,184,75,0.3); pointer-events: none; z-index: 10;
+  .lanes-grid {
+    flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; overflow: hidden;
   }
+  .lane-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .lane-col-header {
+    font-family: 'Oswald', sans-serif; font-size: 1.1rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; padding: 10px 16px;
+    background: var(--blue); border-radius: 8px; text-align: center;
+  }
+  .lane-slot {
+    padding: 14px 16px; border-radius: 10px; border-left: 4px solid;
+  }
+  .lane-slot.booked { background: rgba(43,79,168,0.25); border-color: var(--blue-light); }
+  .lane-slot.open { background: rgba(74,222,128,0.08); border-color: #4ADE80; }
+  .lane-slot.pedro { background: rgba(232,184,75,0.12); border-color: var(--gold); }
+  .lane-slot-time { font-size: 0.8rem; color: var(--silver); letter-spacing: 0.08em; margin-bottom: 4px; }
+  .lane-slot-name { font-family: 'Oswald', sans-serif; font-size: 1.3rem; font-weight: 600; }
+  .lane-slot.open .lane-slot-name { color: #4ADE80; font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .lane-slot.pedro .lane-slot-name { color: var(--gold); }
+  .lane-now-line { font-size: 0.75rem; color: var(--silver); text-align: center; opacity: 0.5; margin-top: auto; padding-top: 8px; }
 
   /* Side panel - recent PRs */
   .side-panel {
@@ -294,9 +308,14 @@
 <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
 
 <div class="board">
-  <div class="schedule-screen" id="scheduleScreen">
-    <div class="schedule-overlay-label">📅 Cage Schedule</div>
-    <iframe class="schedule-frame" id="scheduleFrame" src="" title="Cage Schedule"></iframe>
+  <div class="lane-screen" id="scheduleScreen">
+    <div class="lane-screen-title">📅 Today's Cage Schedule</div>
+    <div class="lanes-grid" id="lanesGrid">
+      <div class="lane-col"><div class="lane-col-header">Cage 1</div><div class="lane-slots" id="lane-cage_1"></div></div>
+      <div class="lane-col"><div class="lane-col-header">Cage 2</div><div class="lane-slots" id="lane-cage_2"></div></div>
+      <div class="lane-col"><div class="lane-col-header">Cage 3</div><div class="lane-slots" id="lane-cage_3"></div></div>
+      <div class="lane-col"><div class="lane-col-header">Pitching Lane</div><div class="lane-slots" id="lane-pitching_lane"></div></div>
+    </div>
   </div>
   <div class="leaderboard" id="leaderboardSection">
     <div class="board-title" id="board-title">Baseball — <span class="sport">Exit Velocity</span></div>
@@ -354,19 +373,76 @@ function selectCat(btn) {
 }
 
 function showSchedule() {
-  const frame = document.getElementById('scheduleFrame');
-  if (!frame.src || frame.src === window.location.href) {
-    frame.src = 'schedule.html';
-  }
   document.getElementById('scheduleScreen').classList.add('active');
   document.getElementById('leaderboardSection').style.display = 'none';
   document.querySelector('.side-panel').style.display = 'none';
+  loadLaneBoard();
 }
 
 function hideSchedule() {
   document.getElementById('scheduleScreen').classList.remove('active');
   document.getElementById('leaderboardSection').style.display = '';
   document.querySelector('.side-panel').style.display = '';
+}
+
+const LANES = ['cage_1', 'cage_2', 'cage_3', 'pitching_lane'];
+
+function fmt12(time24) {
+  // time24 like "17:30" or "5:30 PM" (handle both)
+  if (time24.includes('AM') || time24.includes('PM')) return time24;
+  let [h, m] = time24.split(':').map(Number);
+  const ap = h >= 12 ? 'PM' : 'AM';
+  if (h > 12) h -= 12;
+  if (h === 0) h = 12;
+  return `${h}:${String(m).padStart(2,'0')} ${ap}`;
+}
+
+function addMins(time24, mins) {
+  let [h, m] = time24.replace(/ (AM|PM)/, '').split(':').map(Number);
+  if (time24.includes('PM') && h !== 12) h += 12;
+  if (time24.includes('AM') && h === 12) h = 0;
+  const total = h * 60 + m + mins;
+  const nh = Math.floor(total / 60) % 24;
+  const nm = total % 60;
+  return `${String(nh).padStart(2,'0')}:${String(nm).padStart(2,'0')}`;
+}
+
+async function loadLaneBoard() {
+  try {
+    const bookings = await fetch(`${API}/bookings/today`).then(r => r.json());
+    const byLane = {};
+    LANES.forEach(l => byLane[l] = []);
+    bookings.forEach(b => {
+      const lane = b.cage_assigned;
+      if (byLane[lane]) byLane[lane].push(b);
+    });
+
+    LANES.forEach(lane => {
+      const el = document.getElementById(`lane-${lane}`);
+      if (!el) return;
+      const slots = byLane[lane];
+      if (!slots.length) {
+        el.innerHTML = `<div class="lane-slot open"><div class="lane-slot-name">Available</div></div>`;
+        return;
+      }
+      el.innerHTML = slots.map(b => {
+        const isPedro = /^pedro$/i.test(b.player_name.trim());
+        const cls = isPedro ? 'pedro' : 'booked';
+        const dur = b.duration || 30;
+        const timeEnd = fmt12(addMins(b.time, dur));
+        const timeStart = fmt12(b.time);
+        return `<div class="lane-slot ${cls}">
+          <div class="lane-slot-time">${timeStart} – ${timeEnd}</div>
+          <div class="lane-slot-name">${b.player_name}</div>
+        </div>`;
+      }).join('');
+    });
+  } catch(e) {
+    LANES.forEach(lane => {
+      const el = document.getElementById(`lane-${lane}`);
+      if (el) el.innerHTML = `<div class="lane-slot open"><div class="lane-slot-name">—</div></div>`;
+    });
+  }
 }
 
 function ageLabel(birthYear) {
