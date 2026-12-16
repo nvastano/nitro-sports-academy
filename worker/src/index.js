@@ -79,6 +79,11 @@ async function requireAuth(request, env) {
   if (!auth.startsWith("Bearer ")) return null;
   return verifyJWT(auth.slice(7), env.JWT_SECRET);
 }
+async function requireCoachAuth(request, env) {
+  const auth = request.headers.get("Authorization") || "";
+  if (auth.startsWith("PIN ") && env.COACH_PIN && auth.slice(4) === env.COACH_PIN) return { coach: true };
+  return requireAuth(request, env);
+}
 __name(requireAuth, "requireAuth");
 function todayCT() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
@@ -1656,7 +1661,7 @@ var src_default = {
 
     // POST /velocity/athletes — authenticated
     if (method === "POST" && path === "/velocity/athletes") {
-      const claims = await requireAuth(request, env);
+      const claims = await requireCoachAuth(request, env);
       if (!claims) return err("Unauthorized", 401);
       const b = await request.json();
       if (!b.name || !b.sport || !b.sex || !b.birth_year) return err("Missing required fields");
@@ -1669,7 +1674,7 @@ var src_default = {
     // DELETE /velocity/athletes/:id — authenticated
     const velAthDelMatch = path.match(/^\/velocity\/athletes\/([^/]+)$/);
     if (method === "DELETE" && velAthDelMatch) {
-      const claims = await requireAuth(request, env);
+      const claims = await requireCoachAuth(request, env);
       if (!claims) return err("Unauthorized", 401);
       await env.DB.prepare("DELETE FROM velocity_records WHERE athlete_id=?").bind(velAthDelMatch[1]).run();
       await env.DB.prepare("DELETE FROM velocity_athletes WHERE id=?").bind(velAthDelMatch[1]).run();
@@ -1678,7 +1683,7 @@ var src_default = {
 
     // POST /velocity/records — authenticated
     if (method === "POST" && path === "/velocity/records") {
-      const claims = await requireAuth(request, env);
+      const claims = await requireCoachAuth(request, env);
       if (!claims) return err("Unauthorized", 401);
       const b = await request.json();
       if (!b.athlete_id || !b.type || !b.mph) return err("Missing required fields");
