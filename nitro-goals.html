@@ -630,6 +630,17 @@ function celebrate(name, mph, label) {
   setTimeout(() => el.classList.remove('show'), 5000);
 }
 
+// Keep screen awake (Chromecast / TV display)
+async function keepAwake() {
+  try {
+    if ('wakeLock' in navigator) {
+      await navigator.wakeLock.request('screen');
+    }
+  } catch(e) {}
+}
+keepAwake();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
+
 // Initial load
 const activeCat = cats[0];
 loadLeaderboard(activeCat.dataset.sport, activeCat.dataset.type);
