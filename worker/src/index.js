@@ -80,6 +80,14 @@ async function requireAuth(request, env) {
   return verifyJWT(auth.slice(7), env.JWT_SECRET);
 }
 __name(requireAuth, "requireAuth");
+function todayCT() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+}
+function nextMonthCT() {
+  const d = new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }));
+  d.setMonth(d.getMonth() + 1);
+  return d.toISOString().slice(0, 10);
+}
 function uuid() {
   return crypto.randomUUID();
 }
@@ -370,7 +378,7 @@ async function createSquareSubscription(customerId, cardId, planVariationId, env
       plan_variation_id: planVariationId,
       customer_id: customerId,
       card_id: cardId,
-      start_date: new Date().toISOString().slice(0, 10)
+      start_date: todayCT()
     })
   });
   if (!res.ok) throw new Error(`Square subscription error ${res.status}: ${await res.text()}`);
@@ -987,9 +995,8 @@ var src_default = {
         if (!sourceId) return err("Payment source required for monthly-family plan");
         const membershipId = uuid();
         const primaryClientId = uuid();
-        const startDate = new Date().toISOString().slice(0, 10);
-        const nextMonth = new Date(); nextMonth.setMonth(nextMonth.getMonth() + 1);
-        const renewalDate = nextMonth.toISOString().slice(0, 10);
+        const startDate = todayCT();
+        const renewalDate = nextMonthCT();
         try {
           const existingClient = await env.DB.prepare("SELECT id FROM clients WHERE trim(lower(email))=?").bind(email).first();
           const clientId = existingClient ? existingClient.id : primaryClientId;
@@ -1027,9 +1034,8 @@ var src_default = {
         if (!sourceId) return err("Payment source required for monthly plan");
         const membershipId = uuid();
         const primaryClientId = uuid();
-        const startDate = new Date().toISOString().slice(0, 10);
-        const nextMonth = new Date(); nextMonth.setMonth(nextMonth.getMonth() + 1);
-        const renewalDate = nextMonth.toISOString().slice(0, 10);
+        const startDate = todayCT();
+        const renewalDate = nextMonthCT();
         try {
           const existingClient = await env.DB.prepare("SELECT id FROM clients WHERE trim(lower(email))=?").bind(email).first();
           const clientId = existingClient ? existingClient.id : primaryClientId;
