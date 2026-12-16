@@ -103,6 +103,20 @@
   .badge-pr { background: var(--blue); color: #fff; }
   .badge-new { background: #4ADE80; color: #000; }
 
+  /* Schedule screen */
+  .schedule-screen { flex: 1; display: none; flex-direction: column; overflow: hidden; position: relative; }
+  .schedule-screen.active { display: flex; }
+  .schedule-frame {
+    flex: 1; border: none; width: 100%; height: 100%;
+  }
+  .schedule-overlay-label {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+    font-family: 'Oswald', sans-serif; font-size: 1rem; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold);
+    background: rgba(11,15,26,0.85); padding: 6px 20px; border-radius: 20px;
+    border: 1px solid rgba(232,184,75,0.3); pointer-events: none; z-index: 10;
+  }
+
   /* Side panel - recent PRs */
   .side-panel {
     width: 320px; border-left: 1px solid rgba(255,255,255,0.08); padding: 24px 20px;
@@ -273,11 +287,18 @@
   <div class="cat-btn" data-sport="softball" data-type="pitch_speed" onclick="selectCat(this)">
     <span class="sport-icon">🥎</span>Softball<br>Pitch Speed
   </div>
+  <div class="cat-btn" data-screen="schedule" onclick="selectCat(this)">
+    <span class="sport-icon">📅</span>Cage<br>Schedule
+  </div>
 </div>
 <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
 
 <div class="board">
-  <div class="leaderboard">
+  <div class="schedule-screen" id="scheduleScreen">
+    <div class="schedule-overlay-label">📅 Cage Schedule</div>
+    <iframe class="schedule-frame" id="scheduleFrame" src="" title="Cage Schedule"></iframe>
+  </div>
+  <div class="leaderboard" id="leaderboardSection">
     <div class="board-title" id="board-title">Baseball — <span class="sport">Exit Velocity</span></div>
     <div class="board-subtitle">All-Time Personal Bests · Ranked by Top Speed</div>
     <div class="table-head">
@@ -323,8 +344,29 @@ function selectCat(btn) {
   cats.forEach(c => c.classList.remove('active'));
   btn.classList.add('active');
   currentCatIdx = cats.indexOf(btn);
-  loadLeaderboard(btn.dataset.sport, btn.dataset.type);
+  if (btn.dataset.screen === 'schedule') {
+    showSchedule();
+  } else {
+    hideSchedule();
+    loadLeaderboard(btn.dataset.sport, btn.dataset.type);
+  }
   resetProgress();
+}
+
+function showSchedule() {
+  const frame = document.getElementById('scheduleFrame');
+  if (!frame.src || frame.src === window.location.href) {
+    frame.src = 'schedule.html';
+  }
+  document.getElementById('scheduleScreen').classList.add('active');
+  document.getElementById('leaderboardSection').style.display = 'none';
+  document.querySelector('.side-panel').style.display = 'none';
+}
+
+function hideSchedule() {
+  document.getElementById('scheduleScreen').classList.remove('active');
+  document.getElementById('leaderboardSection').style.display = '';
+  document.querySelector('.side-panel').style.display = '';
 }
 
 function ageLabel(birthYear) {
