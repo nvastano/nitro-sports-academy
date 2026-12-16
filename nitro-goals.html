@@ -281,8 +281,9 @@
     </div>
     <div id="coachMain" style="display:none;flex-direction:column;flex:1;overflow:hidden">
       <div class="coach-tabs">
-        <div class="coach-tab active" id="tabLog" onclick="switchCoachTab('log')">📊 Log Reading</div>
-        <div class="coach-tab" id="tabAdd" onclick="switchCoachTab('add')">➕ Add Athlete</div>
+        <div class="coach-tab active" id="tabLog" onclick="switchCoachTab('log')">📊 Log</div>
+        <div class="coach-tab" id="tabAdd" onclick="switchCoachTab('add')">➕ Add</div>
+        <div class="coach-tab" id="tabAthletes" onclick="switchCoachTab('athletes')">✏️ Edit</div>
       </div>
       <div class="coach-body" id="coachBody"></div>
     </div>
@@ -702,11 +703,34 @@ function switchCoachTab(tab) {
   coachTab = tab;
   document.getElementById('tabLog').classList.toggle('active', tab === 'log');
   document.getElementById('tabAdd').classList.toggle('active', tab === 'add');
+  document.getElementById('tabAthletes').classList.toggle('active', tab === 'athletes');
   renderCoachTab();
 }
 
 function renderCoachTab() {
   const body = document.getElementById('coachBody');
+  if (coachTab === 'athletes') {
+    if (!coachAthletes.length) {
+      body.innerHTML = '<div style="color:var(--silver);text-align:center;padding:40px 0">No athletes yet</div>';
+      return;
+    }
+    body.innerHTML = coachAthletes.map(a => {
+      const parts = a.name.trim().split(/\s+/);
+      const first = parts[0] || '';
+      const last = parts.slice(1).join(' ');
+      return `<div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:14px 16px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600">${a.name}</div>
+          <div style="display:flex;gap:8px">
+            <button onclick="editAthlete('${a.id}')" style="font-size:0.75rem;padding:4px 10px;background:rgba(91,141,239,0.2);border:1px solid var(--blue-light);border-radius:4px;color:var(--white);cursor:pointer">Edit</button>
+            <button onclick="showAthleteHistory('${a.id}')" style="font-size:0.75rem;padding:4px 10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:4px;color:var(--silver);cursor:pointer">Entries</button>
+          </div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--silver)">${a.sport} · ${a.sex} · Born ${a.birth_year}</div>
+      </div>`;
+    }).join('');
+    return;
+  }
   if (coachTab === 'log') {
     const opts = coachAthletes.map(a => `<option value="${a.id}">${a.name} (${a.sport})</option>`).join('');
     body.innerHTML = `<div class="coach-form">
@@ -792,6 +816,151 @@ async function submitReading() {
     resEl.textContent = e.message;
   }
   btn.disabled = false; btn.textContent = 'Log Reading';
+}
+
+function editAthlete(id) {
+  const a = coachAthletes.find(x => x.id === id);
+  if (!a) return;
+  const parts = a.name.trim().split(/\s+/);
+  const first = parts[0] || '';
+  const last = parts.slice(1).join(' ');
+  const body = document.getElementById('coachBody');
+  body.innerHTML = `<div class="coach-form">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <button onclick="switchCoachTab('athletes')" style="background:none;border:none;color:var(--silver);font-size:1.2rem;cursor:pointer">←</button>
+      <span style="font-family:'Oswald',sans-serif;font-size:1rem">Edit Athlete</span>
+    </div>
+    <label>First Name</label>
+    <input id="eFirst" value="${first}" type="text">
+    <label>Last Name</label>
+    <input id="eLast" value="${last}" type="text">
+    <label>Sport</label>
+    <select id="eSport">
+      <option value="baseball" ${a.sport==='baseball'?'selected':''}>Baseball</option>
+      <option value="softball" ${a.sport==='softball'?'selected':''}>Softball</option>
+    </select>
+    <label>Sex</label>
+    <select id="eSex">
+      <option value="male" ${a.sex==='male'?'selected':''}>Male</option>
+      <option value="female" ${a.sex==='female'?'selected':''}>Female</option>
+    </select>
+    <label>Birth Year</label>
+    <input id="eBirthYear" value="${a.birth_year}" type="number" min="2005" max="2022">
+    <button class="coach-submit" onclick="saveAthlete('${id}')">Save Changes</button>
+    <div class="coach-result" id="editAthResult"></div>
+  </div>`;
+}
+
+async function saveAthlete(id) {
+  const first = document.getElementById('eFirst').value.trim();
+  const last = document.getElementById('eLast').value.trim();
+  const name = last ? `${first} ${last}` : first;
+  const sport = document.getElementById('eSport').value;
+  const sex = document.getElementById('eSex').value;
+  const birth_year = parseInt(document.getElementById('eBirthYear').value);
+  const resEl = document.getElementById('editAthResult');
+  if (!first || !birth_year) { resEl.className = 'coach-result error'; resEl.textContent = 'Fill in all fields.'; return; }
+  const btn = document.querySelector('#coachBody .coach-submit');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const res = await fetch(`${API}/velocity/athletes/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `PIN ${coachPin}` },
+      body: JSON.stringify({ name, sport, sex, birth_year })
+    });
+    if (!res.ok) throw new Error('Failed');
+    resEl.className = 'coach-result success';
+    resEl.textContent = '✓ Saved';
+    await fetchCoachAthletes();
+  } catch(e) {
+    resEl.className = 'coach-result error';
+    resEl.textContent = e.message;
+  }
+  btn.disabled = false; btn.textContent = 'Save Changes';
+}
+
+async function showAthleteHistory(id) {
+  const a = coachAthletes.find(x => x.id === id);
+  const body = document.getElementById('coachBody');
+  body.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <button onclick="switchCoachTab('athletes')" style="background:none;border:none;color:var(--silver);font-size:1.2rem;cursor:pointer">←</button>
+    <span style="font-family:'Oswald',sans-serif;font-size:1rem">${a?.name || 'Athlete'} — Entries</span>
+  </div>
+  <div id="historyList"><div style="color:var(--silver);text-align:center;padding:20px">Loading…</div></div>`;
+
+  const rows = await fetch(`${API}/velocity/athletes/${id}/history`).then(r => r.json()).catch(() => []);
+  const typeLabel = t => t === 'exit_velo' ? 'Exit Velo' : 'Pitch Speed';
+  document.getElementById('historyList').innerHTML = rows.length ? rows.map(r => `
+    <div id="row-${r.id}" style="background:rgba(255,255,255,0.05);border-radius:8px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-family:'Oswald',sans-serif;font-size:1.1rem">${r.mph} mph</div>
+        <div style="font-size:0.78rem;color:var(--silver)">${typeLabel(r.type)} · ${r.recorded_at}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button onclick="editEntry('${r.id}','${r.mph}','${r.type}','${r.recorded_at}')" style="font-size:0.75rem;padding:4px 10px;background:rgba(91,141,239,0.2);border:1px solid var(--blue-light);border-radius:4px;color:var(--white);cursor:pointer">Edit</button>
+        <button onclick="deleteEntry('${r.id}','${id}')" style="font-size:0.75rem;padding:4px 10px;background:rgba(248,113,113,0.15);border:1px solid #f87171;border-radius:4px;color:#f87171;cursor:pointer">Delete</button>
+      </div>
+    </div>`).join('') : '<div style="color:var(--silver);text-align:center;padding:20px">No entries yet</div>';
+}
+
+function editEntry(recordId, mph, type, date) {
+  const row = document.getElementById(`row-${recordId}`);
+  row.innerHTML = `<div style="width:100%" class="coach-form">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <div style="flex:1;min-width:70px">
+        <label style="margin-top:0">MPH</label>
+        <input id="emph-${recordId}" type="number" value="${mph}" min="20" max="120" step="0.1" style="padding:8px">
+      </div>
+      <div style="flex:1;min-width:110px">
+        <label style="margin-top:0">Type</label>
+        <select id="etype-${recordId}" style="padding:8px">
+          <option value="exit_velo" ${type==='exit_velo'?'selected':''}>Exit Velo</option>
+          <option value="pitch_speed" ${type==='pitch_speed'?'selected':''}>Pitch Speed</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:110px">
+        <label style="margin-top:0">Date</label>
+        <input id="edate-${recordId}" type="date" value="${date}" style="padding:8px">
+      </div>
+      <button onclick="saveEntry('${recordId}')" style="padding:8px 14px;background:var(--blue);border:none;border-radius:6px;color:#fff;font-weight:700;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:0.9rem">Save</button>
+      <button onclick="cancelEditEntry('${recordId}','${mph}','${type}','${date}')" style="padding:8px 14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:var(--silver);cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:0.9rem">Cancel</button>
+    </div>
+  </div>`;
+}
+
+function cancelEditEntry(recordId, mph, type, date) {
+  const typeLabel = t => t === 'exit_velo' ? 'Exit Velo' : 'Pitch Speed';
+  const row = document.getElementById(`row-${recordId}`);
+  row.innerHTML = `<div>
+    <div style="font-family:'Oswald',sans-serif;font-size:1.1rem">${mph} mph</div>
+    <div style="font-size:0.78rem;color:var(--silver)">${typeLabel(type)} · ${date}</div>
+  </div>
+  <div style="display:flex;gap:6px">
+    <button onclick="editEntry('${recordId}','${mph}','${type}','${date}')" style="font-size:0.75rem;padding:4px 10px;background:rgba(91,141,239,0.2);border:1px solid var(--blue-light);border-radius:4px;color:var(--white);cursor:pointer">Edit</button>
+    <button onclick="deleteEntry('${recordId}',null)" style="font-size:0.75rem;padding:4px 10px;background:rgba(248,113,113,0.15);border:1px solid #f87171;border-radius:4px;color:#f87171;cursor:pointer">Delete</button>
+  </div>`;
+}
+
+async function saveEntry(recordId) {
+  const mph = parseFloat(document.getElementById(`emph-${recordId}`).value);
+  const type = document.getElementById(`etype-${recordId}`).value;
+  const recorded_at = document.getElementById(`edate-${recordId}`).value;
+  const res = await fetch(`${API}/velocity/records/${recordId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `PIN ${coachPin}` },
+    body: JSON.stringify({ mph, type, recorded_at })
+  });
+  if (res.ok) cancelEditEntry(recordId, mph, type, recorded_at);
+}
+
+async function deleteEntry(recordId, athleteId) {
+  if (!confirm('Delete this entry?')) return;
+  await fetch(`${API}/velocity/records/${recordId}`, {
+    method: 'DELETE', headers: { 'Authorization': `PIN ${coachPin}` }
+  });
+  document.getElementById(`row-${recordId}`)?.remove();
+  const active = document.querySelector('.cat-btn.active');
+  if (active) loadLeaderboard(active.dataset.sport, active.dataset.type);
 }
 
 async function submitAthlete() {

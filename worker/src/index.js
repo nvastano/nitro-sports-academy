@@ -1671,6 +1671,47 @@ var src_default = {
       return json({ id }, 201);
     }
 
+    // PUT /velocity/athletes/:id — authenticated, edit name/sport/sex/birth_year
+    const velAthIdMatch = path.match(/^\/velocity\/athletes\/([^/]+)$/);
+    if (method === "PUT" && velAthIdMatch) {
+      const claims = await requireCoachAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      const b = await request.json();
+      const fields = [], vals = [];
+      if (b.name)       { fields.push("name=?");       vals.push(b.name.trim()); }
+      if (b.sport)      { fields.push("sport=?");      vals.push(b.sport); }
+      if (b.sex)        { fields.push("sex=?");        vals.push(b.sex); }
+      if (b.birth_year) { fields.push("birth_year=?"); vals.push(parseInt(b.birth_year)); }
+      if (!fields.length) return err("Nothing to update");
+      vals.push(velAthIdMatch[1]);
+      await env.DB.prepare(`UPDATE velocity_athletes SET ${fields.join(",")} WHERE id=?`).bind(...vals).run();
+      return json({ ok: true });
+    }
+
+    // PUT /velocity/records/:id — authenticated, edit mph/type/recorded_at
+    const velRecIdMatch = path.match(/^\/velocity\/records\/([^/]+)$/);
+    if (method === "PUT" && velRecIdMatch) {
+      const claims = await requireCoachAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      const b = await request.json();
+      const fields = [], vals = [];
+      if (b.mph)         { fields.push("mph=?");         vals.push(parseInt(b.mph)); }
+      if (b.type)        { fields.push("type=?");        vals.push(b.type); }
+      if (b.recorded_at) { fields.push("recorded_at=?"); vals.push(b.recorded_at); }
+      if (!fields.length) return err("Nothing to update");
+      vals.push(velRecIdMatch[1]);
+      await env.DB.prepare(`UPDATE velocity_records SET ${fields.join(",")} WHERE id=?`).bind(...vals).run();
+      return json({ ok: true });
+    }
+
+    // DELETE /velocity/records/:id — authenticated
+    if (method === "DELETE" && velRecIdMatch) {
+      const claims = await requireCoachAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      await env.DB.prepare("DELETE FROM velocity_records WHERE id=?").bind(velRecIdMatch[1]).run();
+      return json({ ok: true });
+    }
+
     // DELETE /velocity/athletes/:id — authenticated
     const velAthDelMatch = path.match(/^\/velocity\/athletes\/([^/]+)$/);
     if (method === "DELETE" && velAthDelMatch) {
