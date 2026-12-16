@@ -1621,6 +1621,96 @@ var src_default = {
       return json({ ok: true });
     }
 
+    // ── Velocity Board ────────────────────────────────────────────────────────
+    // GET /velocity/leaderboard — public
+    if (method === "GET" && path === "/velocity/leaderboard") {
+      const sport = url.searchParams.get("sport"); // baseball | softball
+      const type  = url.searchParams.get("type");  // exit_velo | pitch_speed
+      const sex   = url.searchParams.get("sex");   // male | female
+      let where = "WHERE 1=1";
+      const params = [];
+      if (sport) { where += " AND a.sport=?"; params.push(sport); }
+      if (type)  { where += " AND r.type=?";  params.push(type); }
+      if (sex)   { where += " AND a.sex=?";   params.push(sex); }
+      const rows = await env.DB.prepare(`
+        SELECT a.id, a.name, a.sport, a.sex, a.birth_year,
+               MAX(r.mph) as best_mph,
+               COUNT(r.id) as reading_count,
+               MAX(r.recorded_at) as last_recorded
+        FROM velocity_athletes a
+        JOIN velocity_records r ON r.athlete_id=a.id
+        ${where}
+        GROUP BY a.id ORDER BY best_mph DESC LIMIT 50
+      `).bind(...params).all();
+      // also get all-time record for this category to flag it
+      const record = rows.results && rows.results.length > 0 ? rows.results[0].best_mph : 0;
+      const withFlags = (rows.results || []).map((r, i) => ({ ...r, rank: i + 1, is_record: i === 0 }));
+      return json(withFlags);
+    }
+
+    // GET /velocity/athletes — public (for display board)
+    if (method === "GET" && path === "/velocity/athletes") {
+      const rows = await env.DB.prepare("SELECT * FROM velocity_athletes ORDER BY name").all();
+      return json(rows.results || []);
+    }
+
+    // POST /velocity/athletes — authenticated
+    if (method === "POST" && path === "/velocity/athletes") {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      const b = await request.json();
+      if (!b.name || !b.sport || !b.sex || !b.birth_year) return err("Missing required fields");
+      const id = uuid();
+      await env.DB.prepare("INSERT INTO velocity_athletes (id,name,sport,sex,birth_year,created_at) VALUES (?,?,?,?,?,?)")
+        .bind(id, b.name.trim(), b.sport, b.sex, parseInt(b.birth_year), new Date().toISOString()).run();
+      return json({ id }, 201);
+    }
+
+    // DELETE /velocity/athletes/:id — authenticated
+    const velAthDelMatch = path.match(/^\/velocity\/athletes\/([^/]+)$/);
+    if (method === "DELETE" && velAthDelMatch) {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      await env.DB.prepare("DELETE FROM velocity_records WHERE athlete_id=?").bind(velAthDelMatch[1]).run();
+      await env.DB.prepare("DELETE FROM velocity_athletes WHERE id=?").bind(velAthDelMatch[1]).run();
+      return json({ ok: true });
+    }
+
+    // POST /velocity/records — authenticated
+    if (method === "POST" && path === "/velocity/records") {
+      const claims = await requireAuth(request, env);
+      if (!claims) return err("Unauthorized", 401);
+      const b = await request.json();
+      if (!b.athlete_id || !b.type || !b.mph) return err("Missing required fields");
+      const id = uuid();
+      const mph = parseInt(b.mph);
+      // check if this is a PR for the athlete
+      const prev = await env.DB.prepare("SELECT MAX(mph) as best FROM velocity_records WHERE athlete_id=? AND type=?")
+        .bind(b.athlete_id, b.type).first();
+      const is_pr = !prev?.best || mph > prev.best;
+      // check if this is an all-time record for sport+type+sex
+      const athlete = await env.DB.prepare("SELECT * FROM velocity_athletes WHERE id=?").bind(b.athlete_id).first();
+      const allTime = athlete ? await env.DB.prepare(`
+        SELECT MAX(r.mph) as best FROM velocity_records r
+        JOIN velocity_athletes a ON a.id=r.athlete_id
+        WHERE a.sport=? AND a.sex=? AND r.type=?
+      `).bind(athlete.sport, athlete.sex, b.type).first() : null;
+      const is_all_time_record = !allTime?.best || mph > allTime.best;
+      const date = b.recorded_at || new Date().toISOString().slice(0, 10);
+      await env.DB.prepare("INSERT INTO velocity_records (id,athlete_id,type,mph,recorded_at) VALUES (?,?,?,?,?)")
+        .bind(id, b.athlete_id, b.type, mph, date).run();
+      return json({ id, is_pr, is_all_time_record }, 201);
+    }
+
+    // GET /velocity/athletes/:id/history — public
+    const velHistMatch = path.match(/^\/velocity\/athletes\/([^/]+)\/history$/);
+    if (method === "GET" && velHistMatch) {
+      const rows = await env.DB.prepare(
+        "SELECT * FROM velocity_records WHERE athlete_id=? ORDER BY recorded_at DESC"
+      ).bind(velHistMatch[1]).all();
+      return json(rows.results || []);
+    }
+
     // GET /reports — authenticated, aggregated stats for dashboard
     if (method === "GET" && path === "/reports") {
       const claims = await requireAuth(request, env);

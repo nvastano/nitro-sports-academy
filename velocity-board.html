@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nitro Velocity Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2B4FA8;
+    --blue-light: #5B8DEF;
+    --gold: #E8B84B;
+    --dark: #0B0F1A;
+    --dark-mid: #111827;
+    --white: #FFFFFF;
+    --silver: #9AA0B4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; background: var(--dark); overflow: hidden; }
+
+  body { font-family: 'Barlow Condensed', sans-serif; color: var(--white); display: flex; flex-direction: column; }
+
+  /* Header */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px; background: rgba(11,15,26,0.95);
+    border-bottom: 2px solid var(--blue); flex-shrink: 0;
+  }
+  .header-logo { display: flex; align-items: center; gap: 16px; }
+  .logo-text { font-family: 'Oswald', sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: 0.08em; }
+  .logo-text .nitro { color: var(--blue-light); }
+  .logo-sub { font-size: 0.9rem; color: var(--silver); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 2px; }
+  .header-clock { font-family: 'Oswald', sans-serif; font-size: 1.6rem; color: var(--silver); letter-spacing: 0.05em; text-align: right; }
+  .header-date { font-size: 0.85rem; color: var(--silver); opacity: 0.7; margin-top: 2px; }
+
+  /* Category nav */
+  .cat-bar {
+    display: flex; gap: 0; background: var(--dark-mid); border-bottom: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+  .cat-btn {
+    flex: 1; padding: 14px 10px; text-align: center; font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--silver); border-bottom: 3px solid transparent; cursor: pointer; transition: all 0.3s;
+  }
+  .cat-btn.active { color: var(--white); border-bottom-color: var(--gold); background: rgba(232,184,75,0.08); }
+  .cat-btn .sport-icon { font-size: 1.1rem; display: block; margin-bottom: 2px; }
+
+  /* Progress bar for auto-rotate */
+  .progress-bar { height: 3px; background: rgba(255,255,255,0.1); flex-shrink: 0; }
+  .progress-fill { height: 100%; background: var(--gold); width: 0%; transition: width linear; }
+
+  /* Board */
+  .board { flex: 1; display: flex; gap: 0; overflow: hidden; }
+
+  /* Leaderboard */
+  .leaderboard { flex: 1; padding: 24px 48px; overflow: hidden; display: flex; flex-direction: column; }
+  .board-title {
+    font-family: 'Oswald', sans-serif; font-size: 2.4rem; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; margin-bottom: 4px;
+  }
+  .board-title .sport { color: var(--gold); }
+  .board-subtitle { font-size: 1rem; color: var(--silver); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px; }
+
+  .table-head {
+    display: grid; grid-template-columns: 60px 1fr 100px 120px 100px;
+    padding: 8px 20px; font-size: 0.75rem; color: var(--silver); letter-spacing: 0.12em;
+    text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 6px;
+  }
+  .rows { flex: 1; overflow: hidden; }
+  .row {
+    display: grid; grid-template-columns: 60px 1fr 100px 120px 100px;
+    padding: 10px 20px; border-radius: 8px; margin-bottom: 5px; align-items: center;
+    transition: all 0.4s; opacity: 0; transform: translateX(-20px);
+    animation: slideIn 0.4s forwards;
+  }
+  .row.top1 { background: linear-gradient(90deg, rgba(232,184,75,0.18), rgba(232,184,75,0.04)); border: 1px solid rgba(232,184,75,0.3); }
+  .row.top2 { background: linear-gradient(90deg, rgba(192,192,192,0.1), rgba(192,192,192,0.02)); }
+  .row.top3 { background: linear-gradient(90deg, rgba(205,127,50,0.1), rgba(205,127,50,0.02)); }
+  .row:not(.top1):not(.top2):not(.top3) { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); }
+
+  @keyframes slideIn {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .rank { font-family: 'Oswald', sans-serif; font-size: 1.3rem; font-weight: 700; }
+  .rank-1 { color: var(--gold); }
+  .rank-2 { color: #C0C0C0; }
+  .rank-3 { color: #CD7F32; }
+  .rank-other { color: var(--silver); }
+
+  .athlete-name { font-family: 'Oswald', sans-serif; font-size: 1.3rem; font-weight: 600; letter-spacing: 0.03em; }
+  .athlete-age { font-size: 0.75rem; color: var(--silver); margin-top: 1px; }
+
+  .mph-cell { font-family: 'Oswald', sans-serif; font-size: 2rem; font-weight: 700; color: var(--blue-light); text-align: right; }
+  .row.top1 .mph-cell { color: var(--gold); }
+
+  .mph-unit { font-size: 0.75rem; color: var(--silver); display: block; text-align: right; margin-top: -2px; }
+
+  .badge-cell { display: flex; gap: 6px; justify-content: flex-end; }
+  .badge { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
+  .badge-record { background: var(--gold); color: #000; }
+  .badge-pr { background: var(--blue); color: #fff; }
+  .badge-new { background: #4ADE80; color: #000; }
+
+  .count-cell { font-size: 0.85rem; color: var(--silver); text-align: right; }
+
+  /* Side panel - recent PRs */
+  .side-panel {
+    width: 320px; border-left: 1px solid rgba(255,255,255,0.08); padding: 24px 20px;
+    background: rgba(0,0,0,0.2); display: flex; flex-direction: column; overflow: hidden;
+  }
+  .side-title { font-family: 'Oswald', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  .pr-item { padding: 10px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; margin-bottom: 8px; border-left: 3px solid var(--blue-light); }
+  .pr-name { font-weight: 700; font-size: 0.9rem; }
+  .pr-detail { font-size: 0.78rem; color: var(--silver); margin-top: 2px; }
+  .pr-mph { font-family: 'Oswald', sans-serif; font-size: 1.3rem; color: var(--blue-light); font-weight: 700; }
+
+  /* Record celebration overlay */
+  .celebrate {
+    position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; background: rgba(0,0,0,0.85);
+    pointer-events: none; opacity: 0; transition: opacity 0.5s;
+  }
+  .celebrate.show { opacity: 1; }
+  .celebrate-emoji { font-size: 8rem; animation: bounce 0.6s infinite alternate; }
+  @keyframes bounce { from { transform: scale(1); } to { transform: scale(1.15); } }
+  .celebrate-title { font-family: 'Oswald', sans-serif; font-size: 4rem; font-weight: 700; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 20px; text-shadow: 0 0 40px rgba(232,184,75,0.6); }
+  .celebrate-name { font-family: 'Oswald', sans-serif; font-size: 2.5rem; color: var(--white); margin-top: 8px; }
+  .celebrate-mph { font-family: 'Oswald', sans-serif; font-size: 6rem; font-weight: 700; color: var(--blue-light); line-height: 1; }
+  .celebrate-label { font-size: 1.2rem; color: var(--silver); letter-spacing: 0.15em; text-transform: uppercase; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; }
+
+  .empty { color: var(--silver); font-size: 1.1rem; padding: 40px 20px; text-align: center; opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">
+    <div>
+      <div class="logo-text"><span class="nitro">NITRO</span> SPORTS ACADEMY</div>
+      <div class="logo-sub">Velocity Leaderboard</div>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div class="header-clock" id="clock">--:--</div>
+    <div class="header-date" id="date-display"></div>
+  </div>
+</header>
+
+<div class="cat-bar" id="cat-bar">
+  <div class="cat-btn active" data-sport="baseball" data-type="exit_velo" data-sex="male" onclick="selectCat(this)">
+    <span class="sport-icon">⚾</span>Boys Baseball<br>Exit Velocity
+  </div>
+  <div class="cat-btn" data-sport="baseball" data-type="exit_velo" data-sex="female" onclick="selectCat(this)">
+    <span class="sport-icon">⚾</span>Girls Baseball<br>Exit Velocity
+  </div>
+  <div class="cat-btn" data-sport="softball" data-type="exit_velo" data-sex="female" onclick="selectCat(this)">
+    <span class="sport-icon">🥎</span>Girls Softball<br>Exit Velocity
+  </div>
+  <div class="cat-btn" data-sport="softball" data-type="exit_velo" data-sex="male" onclick="selectCat(this)">
+    <span class="sport-icon">🥎</span>Boys Softball<br>Exit Velocity
+  </div>
+  <div class="cat-btn" data-sport="baseball" data-type="pitch_speed" data-sex="male" onclick="selectCat(this)">
+    <span class="sport-icon">⚾</span>Boys Baseball<br>Pitch Speed
+  </div>
+  <div class="cat-btn" data-sport="baseball" data-type="pitch_speed" data-sex="female" onclick="selectCat(this)">
+    <span class="sport-icon">⚾</span>Girls Baseball<br>Pitch Speed
+  </div>
+  <div class="cat-btn" data-sport="softball" data-type="pitch_speed" data-sex="female" onclick="selectCat(this)">
+    <span class="sport-icon">🥎</span>Girls Softball<br>Pitch Speed
+  </div>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<div class="board">
+  <div class="leaderboard">
+    <div class="board-title" id="board-title">Boys Baseball — <span class="sport">Exit Velocity</span></div>
+    <div class="board-subtitle">All-Time Personal Bests · Ranked by Top Speed</div>
+    <div class="table-head">
+      <div>Rank</div><div>Athlete</div><div style="text-align:right">MPH</div>
+      <div style="text-align:right">Readings</div><div style="text-align:right">Badges</div>
+    </div>
+    <div class="rows" id="rows"></div>
+  </div>
+
+  <div class="side-panel">
+    <div class="side-title">🏆 Recent PRs</div>
+    <div id="recent-prs"><div class="empty">No records yet</div></div>
+  </div>
+</div>
+
+<div class="celebrate" id="celebrate">
+  <div class="celebrate-emoji">🔥</div>
+  <div class="celebrate-title">NEW RECORD!</div>
+  <div class="celebrate-name" id="cel-name"></div>
+  <div class="celebrate-mph" id="cel-mph"></div>
+  <div class="celebrate-label" id="cel-label"></div>
+</div>
+
+<script>
+const API = 'https://nitro-crm.nicholas-vastano.workers.dev';
+const ROTATE_MS = 12000;
+let currentCatIdx = 0;
+let rotateTimer = null;
+let progressTimer = null;
+let allTimeRecords = {};
+
+const cats = Array.from(document.querySelectorAll('.cat-btn'));
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Chicago' });
+  document.getElementById('date-display').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Chicago' });
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+function selectCat(btn) {
+  cats.forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  currentCatIdx = cats.indexOf(btn);
+  loadLeaderboard(btn.dataset.sport, btn.dataset.type, btn.dataset.sex);
+  resetProgress();
+}
+
+function ageLabel(birthYear) {
+  const age = new Date().getFullYear() - birthYear;
+  if (age <= 8) return '8U';
+  if (age <= 10) return '10U';
+  if (age <= 12) return '12U';
+  if (age <= 14) return '14U';
+  if (age <= 16) return '16U';
+  if (age <= 18) return '18U';
+  return 'Open';
+}
+
+function rankClass(rank) {
+  if (rank === 1) return 'top1';
+  if (rank === 2) return 'top2';
+  if (rank === 3) return 'top3';
+  return '';
+}
+
+function rankColor(rank) {
+  if (rank === 1) return 'rank-1';
+  if (rank === 2) return 'rank-2';
+  if (rank === 3) return 'rank-3';
+  return 'rank-other';
+}
+
+function rankEmoji(rank) {
+  if (rank === 1) return '🥇';
+  if (rank === 2) return '🥈';
+  if (rank === 3) return '🥉';
+  return '#' + rank;
+}
+
+async function loadLeaderboard(sport, type, sex) {
+  const el = document.getElementById('rows');
+  const params = new URLSearchParams({ sport, type, sex });
+  try {
+    const res = await fetch(`${API}/velocity/leaderboard?${params}`);
+    const data = await res.json();
+
+    const sportLabel = sport === 'baseball' ? 'Baseball' : 'Softball';
+    const sexLabel = sex === 'male' ? 'Boys' : 'Girls';
+    const typeLabel = type === 'exit_velo' ? 'Exit Velocity' : 'Pitch Speed';
+    document.getElementById('board-title').innerHTML = `${sexLabel} ${sportLabel} — <span class="sport">${typeLabel}</span>`;
+
+    if (!data.length) {
+      el.innerHTML = '<div class="empty">No readings yet for this category</div>';
+      return;
+    }
+
+    el.innerHTML = data.slice(0, 12).map((r, i) => {
+      const delay = i * 0.06;
+      const isRecord = i === 0;
+      const recentCutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const isNew = r.last_recorded > recentCutoff;
+      return `<div class="row ${rankClass(r.rank)}" style="animation-delay:${delay}s">
+        <div class="rank ${rankColor(r.rank)}">${rankEmoji(r.rank)}</div>
+        <div>
+          <div class="athlete-name">${r.name}</div>
+          <div class="athlete-age">${ageLabel(r.birth_year)}</div>
+        </div>
+        <div class="mph-cell">${r.best_mph}<span class="mph-unit">mph</span></div>
+        <div class="count-cell">${r.reading_count} reading${r.reading_count !== 1 ? 's' : ''}</div>
+        <div class="badge-cell">
+          ${isRecord ? '<span class="badge badge-record">🏆 Record</span>' : ''}
+          ${isNew ? '<span class="badge badge-new">New</span>' : ''}
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = '<div class="empty">Error loading data</div>';
+  }
+}
+
+async function loadRecentPRs() {
+  try {
+    // Load all athletes then get recent records
+    const ath = await fetch(`${API}/velocity/athletes`).then(r => r.json());
+    const athMap = {};
+    ath.forEach(a => athMap[a.id] = a);
+
+    // We'll fetch leaderboard for all categories and show recent high reads
+    const cats = [
+      { sport: 'baseball', type: 'exit_velo', sex: 'male' },
+      { sport: 'baseball', type: 'exit_velo', sex: 'female' },
+      { sport: 'softball', type: 'exit_velo', sex: 'female' },
+      { sport: 'softball', type: 'pitch_speed', sex: 'female' },
+      { sport: 'baseball', type: 'pitch_speed', sex: 'male' },
+    ];
+    const allRows = [];
+    for (const c of cats) {
+      const p = new URLSearchParams(c);
+      const rows = await fetch(`${API}/velocity/leaderboard?${p}`).then(r => r.json()).catch(() => []);
+      rows.forEach(r => allRows.push({ ...r, ...c }));
+    }
+    // Sort by last_recorded, show 8 most recent
+    allRows.sort((a, b) => (b.last_recorded || '').localeCompare(a.last_recorded || ''));
+    const seen = new Set();
+    const unique = allRows.filter(r => { if (seen.has(r.id)) return false; seen.add(r.id); return true; }).slice(0, 8);
+
+    const el = document.getElementById('recent-prs');
+    if (!unique.length) { el.innerHTML = '<div class="empty">No records yet</div>'; return; }
+    const typeLabel = t => t === 'exit_velo' ? 'Exit Velo' : 'Pitch Speed';
+    const sportIcon = s => s === 'baseball' ? '⚾' : '🥎';
+    el.innerHTML = unique.map(r => `
+      <div class="pr-item">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="pr-name">${r.name}</div>
+          <div class="pr-mph">${r.best_mph}</div>
+        </div>
+        <div class="pr-detail">${sportIcon(r.sport)} ${typeLabel(r.type)} · ${ageLabel(r.birth_year)}</div>
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+function resetProgress() {
+  clearTimeout(rotateTimer);
+  clearInterval(progressTimer);
+  const fill = document.getElementById('progress');
+  fill.style.transition = 'none';
+  fill.style.width = '0%';
+  setTimeout(() => {
+    fill.style.transition = `width ${ROTATE_MS}ms linear`;
+    fill.style.width = '100%';
+  }, 50);
+  rotateTimer = setTimeout(() => {
+    currentCatIdx = (currentCatIdx + 1) % cats.length;
+    selectCat(cats[currentCatIdx]);
+  }, ROTATE_MS);
+}
+
+function celebrate(name, mph, label) {
+  document.getElementById('cel-name').textContent = name;
+  document.getElementById('cel-mph').textContent = mph + ' mph';
+  document.getElementById('cel-label').textContent = label;
+  const el = document.getElementById('celebrate');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+// Initial load
+const activeCat = cats[0];
+loadLeaderboard(activeCat.dataset.sport, activeCat.dataset.type, activeCat.dataset.sex);
+loadRecentPRs();
+resetProgress();
+
+// Refresh data every 30s
+setInterval(() => {
+  const active = document.querySelector('.cat-btn.active');
+  if (active) loadLeaderboard(active.dataset.sport, active.dataset.type, active.dataset.sex);
+  loadRecentPRs();
+}, 30000);
+</script>
+</body>
+</html>
