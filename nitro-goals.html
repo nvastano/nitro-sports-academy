@@ -485,6 +485,13 @@ async function loadLaneBoard() {
   }
 }
 
+function formatName(name) {
+  if (!name) return '';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0];
+  return `${parts[0]} ${parts[parts.length - 1][0]}.`;
+}
+
 function ageLabel(birthYear) {
   const age = new Date().getFullYear() - birthYear;
   if (age <= 8) return '8U';
@@ -541,7 +548,7 @@ async function loadLeaderboard(sport, type) {
       return `<div class="row ${rankClass(r.rank)}" style="animation-delay:${delay}s">
         <div class="rank ${rankColor(r.rank)}">${rankEmoji(r.rank)}</div>
         <div>
-          <div class="athlete-name">${r.name}</div>
+          <div class="athlete-name">${formatName(r.name)}</div>
           <div class="athlete-age">${ageLabel(r.birth_year)} · ${r.reading_count} reading${r.reading_count !== 1 ? 's' : ''}</div>
         </div>
         <div class="mph-cell">${r.best_mph}<span class="mph-unit">mph</span></div>
@@ -588,7 +595,7 @@ async function loadRecentPRs() {
     el.innerHTML = unique.map(r => `
       <div class="pr-item">
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
-          <div class="pr-name">${r.name}</div>
+          <div class="pr-name">${formatName(r.name)}</div>
           <div class="pr-mph">${r.best_mph}</div>
         </div>
         <div class="pr-detail">${sportIcon(r.sport)} ${typeLabel(r.type)} · ${ageLabel(r.birth_year)}</div>
@@ -717,8 +724,10 @@ function renderCoachTab() {
     </div>`;
   } else {
     body.innerHTML = `<div class="coach-form">
-      <label>Name</label>
-      <input id="aName" type="text" placeholder="First Last" onkeydown="if(event.key==='Enter')document.getElementById('aSport').focus()">
+      <label>First Name</label>
+      <input id="aFirstName" type="text" placeholder="First" onkeydown="if(event.key==='Enter')document.getElementById('aLastName').focus()">
+      <label>Last Name</label>
+      <input id="aLastName" type="text" placeholder="Last" onkeydown="if(event.key==='Enter')document.getElementById('aSport').focus()">
       <label>Sport</label>
       <select id="aSport">
         <option value="baseball">Baseball</option>
@@ -786,7 +795,9 @@ async function submitReading() {
 }
 
 async function submitAthlete() {
-  const name = document.getElementById('aName').value.trim();
+  const firstName = document.getElementById('aFirstName').value.trim();
+  const lastName = document.getElementById('aLastName').value.trim();
+  const name = lastName ? `${firstName} ${lastName}` : firstName;
   const sport = document.getElementById('aSport').value;
   const sex = document.getElementById('aSex').value;
   const birth_year = parseInt(document.getElementById('aBirthYear').value);
@@ -794,7 +805,7 @@ async function submitAthlete() {
   resEl.className = 'coach-result';
   resEl.style.display = 'none';
 
-  if (!name || !birth_year) { resEl.className = 'coach-result error'; resEl.textContent = 'Fill in all fields.'; return; }
+  if (!firstName || !birth_year) { resEl.className = 'coach-result error'; resEl.textContent = 'Fill in all fields.'; return; }
 
   const btn = document.querySelector('#coachBody .coach-submit');
   btn.disabled = true; btn.textContent = 'Saving…';
@@ -809,7 +820,8 @@ async function submitAthlete() {
     if (!res.ok) throw new Error(data.error || 'Failed');
     resEl.className = 'coach-result success';
     resEl.textContent = `✓ ${name} added!`;
-    document.getElementById('aName').value = '';
+    document.getElementById('aFirstName').value = '';
+    document.getElementById('aLastName').value = '';
     document.getElementById('aBirthYear').value = '';
     await fetchCoachAthletes();
   } catch(e) {
