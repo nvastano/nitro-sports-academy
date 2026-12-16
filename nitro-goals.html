@@ -760,16 +760,17 @@ async function submitReading() {
     if (!res.ok) throw new Error(data.error || 'Failed');
 
     const ath = coachAthletes.find(a => a.id === athleteId);
+    const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' });
     if (data.is_all_time_record) {
       resEl.className = 'coach-result pr';
-      resEl.textContent = `🏆 ALL-TIME RECORD! ${mph} mph`;
+      resEl.textContent = `🏆 ALL-TIME RECORD! ${mph} mph · ${today}`;
       celebrate(ath?.name || '', mph, `All-Time ${type === 'exit_velo' ? 'Exit Velo' : 'Pitch Speed'} Record`);
     } else if (data.is_pr) {
       resEl.className = 'coach-result pr';
-      resEl.textContent = `⭐ Personal Record! ${mph} mph`;
+      resEl.textContent = `⭐ Personal Record! ${mph} mph · ${today}`;
     } else {
       resEl.className = 'coach-result success';
-      resEl.textContent = `✓ Logged ${mph} mph`;
+      resEl.textContent = `✓ Logged ${mph} mph · ${today}`;
     }
     document.getElementById('cMph').value = '';
 

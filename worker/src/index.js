@@ -1701,7 +1701,7 @@ var src_default = {
         WHERE a.sport=? AND a.sex=? AND r.type=?
       `).bind(athlete.sport, athlete.sex, b.type).first() : null;
       const is_all_time_record = !allTime?.best || mph > allTime.best;
-      const date = b.recorded_at || new Date().toISOString().slice(0, 10);
+      const date = b.recorded_at || todayCT();
       await env.DB.prepare("INSERT INTO velocity_records (id,athlete_id,type,mph,recorded_at) VALUES (?,?,?,?,?)")
         .bind(id, b.athlete_id, b.type, mph, date).run();
       return json({ id, is_pr, is_all_time_record }, 201);
