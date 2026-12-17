@@ -62,7 +62,7 @@
     <div style="text-align: center; margin-bottom: 28px;">
       <div class="section-label">Cage Rental &amp; Member Scheduling</div>
       <h2 class="section-title">Cage & Lane <span class="text-blue">Availability</span></h2>
-      <p class="text-silver" style="max-width: 600px; margin: 0 auto 28px;">Select an open slot below to book your cage. Weekend slots can be reserved anytime in advance — weekday slots open for same-day booking after 1 PM.</p>
+      <p class="text-silver" style="max-width: 600px; margin: 0 auto 28px;">Select an open slot below to book your cage. Weekend slots can be reserved anytime in advance — weekday slots open for same-day booking after 1 PM (Cage 1 opens at 10 AM).</p>
 
       <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; max-width:760px; margin:0 auto 20px;">
         <div style="background:rgba(61,101,204,0.1); border:1px solid rgba(61,101,204,0.3); border-radius:8px; padding:14px 20px; text-align:left; flex:1; min-width:200px;">
@@ -407,7 +407,8 @@ function renderGrid(bookedPerCal) {
   const isWeekend = currentDate.getDay() === 0 || currentDate.getDay() === 6;
   const { h: nowH, m: nowM } = getCTHoursMinutes(new Date());
   const nowMinutes = nowH * 60 + nowM;
-  const bookingWindowOpen = nowMinutes >= 13 * 60; // 1 PM or later in browser's local time
+  const bookingWindowOpen = nowMinutes >= 13 * 60; // 1 PM for most cages
+  const cage1WindowOpen   = nowMinutes >= 10 * 60; // 10 AM for Cage 1 (weekdays)
 
   let html = '';
   for (let h = 8; h <= 21; h++) {
@@ -416,15 +417,15 @@ function renderGrid(bookedPerCal) {
       const k       = slotKey(h, m);
       const label   = formatRowLabel(h, m);
       const slotMins = h * 60 + m;
-      // Weekends: bookable any day in advance, as long as slot hasn't passed if viewing today
-      // Weekdays: same-day only, booking window opens at 1 PM
-      const isBookable = isWeekend
-        ? (!viewingToday || slotMins > nowMinutes)
-        : (viewingToday && bookingWindowOpen && slotMins > nowMinutes);
 
       let row = `<div class="time-row${isHalf ? ' half-hour' : ''}">`;
       row += `<div class="row-label${isHalf ? ' half' : ''}">${label}</div>`;
       CALENDARS.forEach((cal, i) => {
+        // Cage 1 (index 0) opens at 10 AM on weekdays; all others open at 1 PM
+        const windowOpen = (i === 0) ? cage1WindowOpen : bookingWindowOpen;
+        const isBookable = isWeekend
+          ? (!viewingToday || slotMins > nowMinutes)
+          : (viewingToday && windowOpen && slotMins > nowMinutes);
         const booked = bookedPerCal[i][k];
         if (booked) {
           row += `<div class="slot"><div class="slot-booked" style="background:${cal.color};">${booked.title}</div></div>`;

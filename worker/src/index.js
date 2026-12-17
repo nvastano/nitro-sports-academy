@@ -445,7 +445,7 @@ async function sendMembershipActiveNotification(client, membership, env, kids = 
       <h3 style="color:#E8B84B;font-size:15px;margin:0 0 12px;text-transform:uppercase;letter-spacing:0.05em">📅 How to Book a Cage</h3>
       <p style="color:#9AA0B4;font-size:14px;margin:0 0 12px">As a member you can book cage time day-of through our online schedule. Here's how it works:</p>
       <ul style="color:#9AA0B4;font-size:14px;margin:0 0 16px;padding-left:20px;line-height:1.8">
-        <li><strong style="color:#fff">Monday–Friday:</strong> Bookings open at <strong style="color:#fff">1:00 PM</strong> for that same day only</li>
+        <li><strong style="color:#fff">Monday–Friday:</strong> Cage 1 opens at <strong style="color:#fff">10:00 AM</strong> · all other cages open at <strong style="color:#fff">1:00 PM</strong> (same day only)</li>
         <li><strong style="color:#fff">Saturday &amp; Sunday:</strong> Book any time during the day</li>
         <li>One <strong style="color:#fff">30-minute session</strong> per day per member</li>
         <li>Pick your cage, date, and time and you're confirmed instantly</li>
