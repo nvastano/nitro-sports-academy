@@ -7,3 +7,6 @@ account_id = "75b5173467463e079180f636c2e57f49"
 binding = "DB"
 database_name = "nitro-crm"
 database_id = "fc56970d-1c2c-4242-bc86-b87c3c5be34d"
+
+[triggers]
+crons = ["*/15 * * * *"]

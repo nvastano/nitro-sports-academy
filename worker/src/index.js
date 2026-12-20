@@ -835,6 +835,7 @@ var src_default = {
       const payload = await request.json();
       const event = payload?.event;
       const invitee = payload?.payload?.invitee;
+      const calendlyEvent = payload?.payload?.event;
       if (event === "invitee.created" && invitee?.email) {
         const row = await env.DB.prepare("SELECT id FROM clients WHERE email = ?").bind(invitee.email).first();
         if (row) {
@@ -842,14 +843,100 @@ var src_default = {
             "INSERT INTO bookings (id,client_id,calendly_event_id,event_type,start_time,end_time) VALUES (?,?,?,?,?,?)"
           ).bind(
             uuid(), row.id,
-            payload.payload?.event?.uri ?? null,
+            calendlyEvent?.uri ?? null,
             payload.payload?.event_type?.name ?? null,
-            payload.payload?.event?.start_time ?? null,
-            payload.payload?.event?.end_time ?? null
+            calendlyEvent?.start_time ?? null,
+            calendlyEvent?.end_time ?? null
+          ).run();
+        }
+        // Track in pending_lessons for SMS confirmation flow
+        const eventUri = calendlyEvent?.uri;
+        if (eventUri) {
+          await env.DB.prepare(
+            `INSERT OR IGNORE INTO pending_lessons
+               (id,calendly_event_uri,client_name,client_email,event_type,start_time,end_time)
+             VALUES (?,?,?,?,?,?,?)`
+          ).bind(
+            uuid(), eventUri,
+            invitee.name ?? null,
+            invitee.email,
+            payload.payload?.event_type?.name ?? null,
+            calendlyEvent?.start_time ?? null,
+            calendlyEvent?.end_time ?? null
           ).run();
         }
       }
+      if (event === "invitee.canceled") {
+        const eventUri = calendlyEvent?.uri;
+        if (eventUri) {
+          await env.DB.prepare(
+            "UPDATE pending_lessons SET status='canceled' WHERE calendly_event_uri=? AND status='pending'"
+          ).bind(eventUri).run();
+        }
+      }
       return json({ ok: true });
+    }
+    if (method === "POST" && path === "/webhooks/sms") {
+      // Twilio sends form-encoded body
+      const text = await request.text();
+      const params = new URLSearchParams(text);
+      const from = params.get("From") ?? "";
+      const body = (params.get("Body") ?? "").trim().toUpperCase();
+      const pedroNumber = "+16158708077";
+      // Only process replies from Pedro
+      if (from.replace(/\D/g,"") !== pedroNumber.replace(/\D/g,"")) {
+        return new Response("<Response/>", { headers: { "Content-Type": "text/xml" } });
+      }
+      // Find the most recently SMSed pending lesson awaiting reply
+      const lesson = await env.DB.prepare(
+        `SELECT * FROM pending_lessons
+         WHERE sms_sent=1 AND status='pending'
+         ORDER BY end_time DESC LIMIT 1`
+      ).first();
+      if (!lesson) {
+        return new Response("<Response/>", { headers: { "Content-Type": "text/xml" } });
+      }
+      if (body === "YES" || body === "Y") {
+        // Find matching lesson package and deduct
+        const pkg = await env.DB.prepare(
+          `SELECT * FROM lesson_packages
+           WHERE lower(client_email)=lower(?) AND sessions_used < total_sessions
+           ORDER BY created_at ASC LIMIT 1`
+        ).bind(lesson.client_email).first();
+        if (pkg) {
+          const sessionId = uuid();
+          await env.DB.prepare(
+            "INSERT INTO lesson_sessions (id,lesson_package_id,used_at) VALUES (?,?,datetime('now'))"
+          ).bind(sessionId, pkg.id).run();
+          await env.DB.prepare(
+            "UPDATE lesson_packages SET sessions_used=sessions_used+1, last_used_at=datetime('now') WHERE id=?"
+          ).bind(pkg.id).run();
+          const remaining = pkg.total_sessions - pkg.sessions_used - 1;
+          await env.DB.prepare("UPDATE pending_lessons SET status='confirmed' WHERE id=?").bind(lesson.id).run();
+          if (remaining <= 0) {
+            await sendSMS(env, pedroNumber,
+              `✅ Lesson logged for ${lesson.client_name}. Package complete (0 left) — time to sell a new one!`);
+          } else if (remaining === 1) {
+            await sendSMS(env, pedroNumber,
+              `✅ Lesson logged for ${lesson.client_name}. 1 lesson left — good time to mention renewal.`);
+          } else {
+            await sendSMS(env, pedroNumber,
+              `✅ Lesson logged for ${lesson.client_name}. ${remaining} lessons remaining.`);
+          }
+        } else {
+          // No package found — log it anyway but flag
+          await env.DB.prepare("UPDATE pending_lessons SET status='confirmed' WHERE id=?").bind(lesson.id).run();
+          await sendSMS(env, pedroNumber,
+            `✅ Got it — but no active package found for ${lesson.client_name} (${lesson.client_email}). Check their account.`);
+        }
+      } else if (body === "NO" || body === "N") {
+        await env.DB.prepare("UPDATE pending_lessons SET status='skipped' WHERE id=?").bind(lesson.id).run();
+        await sendSMS(env, pedroNumber, `👍 Skipped — lesson for ${lesson.client_name} not counted.`);
+      } else {
+        await sendSMS(env, pedroNumber,
+          `Reply YES to log the lesson for ${lesson.client_name} or NO to skip.`);
+      }
+      return new Response("<Response/>", { headers: { "Content-Type": "text/xml" } });
     }
     if (method === "POST" && path === "/webhooks/contact") {
       const b = await request.json();
@@ -2850,6 +2937,35 @@ var src_default = {
     return err("Not found", 404);
   }
 };
+async function scheduled(event, env, ctx) {
+  const pedroNumber = "+16158708077";
+  const nowMs = Date.now();
+  // Find lessons that ended in the last 15 minutes and haven't been SMSed yet
+  const lessons = await env.DB.prepare(
+    `SELECT * FROM pending_lessons
+     WHERE status='pending' AND sms_sent=0
+       AND end_time IS NOT NULL
+       AND end_time <= datetime('now')
+       AND end_time >= datetime('now', '-15 minutes')
+     ORDER BY end_time ASC`
+  ).all();
+  for (const lesson of (lessons.results ?? [])) {
+    const timeStr = lesson.start_time
+      ? new Date(lesson.start_time).toLocaleTimeString("en-US", {
+          hour: "numeric", minute: "2-digit", timeZone: "America/Chicago"
+        })
+      : "today";
+    await sendSMS(env, pedroNumber,
+      `Did your ${timeStr} lesson with ${lesson.client_name} happen? Reply YES to deduct from their package or NO to skip.`
+    );
+    await env.DB.prepare("UPDATE pending_lessons SET sms_sent=1 WHERE id=?").bind(lesson.id).run();
+    // Only SMS one at a time to avoid reply ambiguity
+    break;
+  }
+}
+__name(scheduled, "scheduled");
+
 export {
-  src_default as default
+  src_default as default,
+  scheduled
 };
