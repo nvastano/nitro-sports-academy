@@ -2853,6 +2853,11 @@ var src_default = {
       const { results } = await env.DB.prepare(`SELECT * FROM waivers ORDER BY signed_at DESC`).all();
       return json(results);
     }
+    const waiverDelMatch = path.match(/^\/waivers\/([^/]+)$/);
+    if (waiverDelMatch && method === "DELETE") {
+      await env.DB.prepare("DELETE FROM waivers WHERE id=?").bind(waiverDelMatch[1]).run();
+      return json({ ok: true });
+    }
     if (method === "GET" && path === "/bookings") {
       const status = url.searchParams.get("status") ?? "";
       const date = url.searchParams.get("date") ?? "";

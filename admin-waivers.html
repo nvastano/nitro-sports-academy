@@ -317,11 +317,29 @@ function openDetail(id) {
   html += row('Signed At', fmtFull(w.signed_at));
   html += row('IP Address', w.ip_address);
   html += row('Record ID', `<span style="font-family:monospace;font-size:0.8rem">${w.id}</span>`);
+  html += `<div style="margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08)">
+    <button onclick="deleteWaiver('${w.id}')" style="background:rgba(220,53,69,0.12);border:1px solid rgba(220,53,69,0.3);border-radius:5px;color:#f87171;padding:9px 18px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;width:100%">
+      Delete This Waiver
+    </button>
+  </div>`;
   document.getElementById('detailContent').innerHTML = html;
   document.getElementById('detailPanel').classList.add('open');
 }
 
 function closeDetail() { document.getElementById('detailPanel').classList.remove('open'); }
+
+async function deleteWaiver(id) {
+  if (!confirm('Permanently delete this waiver? This cannot be undone.')) return;
+  const res = await fetch(`${API}/waivers/${id}`, { method: 'DELETE', headers: authHeaders() });
+  if (res.ok) {
+    allWaivers = allWaivers.filter(w => w.id !== id);
+    updateStats();
+    applyFilters();
+    closeDetail();
+  } else {
+    alert('Delete failed. Please try again.');
+  }
+}
 
 function copyLink() {
   navigator.clipboard.writeText('https://nitrosportsacademy.com/waiver.html').then(() => {
