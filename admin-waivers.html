@@ -15,23 +15,50 @@
   .header-right{display:flex;align-items:center;gap:12px}
   .btn-sm{background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--silver);padding:8px 16px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all 0.2s;display:inline-block}
   .btn-sm:hover{border-color:var(--blue);color:var(--white)}
-  .page{max-width:1100px;margin:0 auto;padding:32px 24px}
+  .page{max-width:1200px;margin:0 auto;padding:32px 24px}
   .page-title{font-family:'Oswald',sans-serif;font-size:1.8rem;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:6px}
-  .page-sub{color:var(--silver);font-size:0.9rem;margin-bottom:28px}
-  .card{background:var(--dark-mid);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:24px;margin-bottom:20px}
-  .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
-  input[type=text],input[type=search]{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:5px;padding:9px 14px;color:var(--white);font-family:'Barlow',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;min-width:260px}
-  input:focus{border-color:var(--blue-light)}
-  .count-chip{font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--silver);padding:6px 14px;border:1px solid rgba(255,255,255,0.1);border-radius:20px}
-  table{width:100%;border-collapse:collapse;font-size:0.9rem}
-  thead th{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--silver);padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.08);text-align:left;white-space:nowrap}
+  .page-sub{color:var(--silver);font-size:0.9rem;margin-bottom:24px}
+
+  /* Stats */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+  .stat-card{background:var(--dark-mid);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:16px 20px}
+  .stat-label{font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--silver);margin-bottom:6px}
+  .stat-val{font-family:'Oswald',sans-serif;font-size:1.8rem;font-weight:600;line-height:1}
+  .stat-sub{font-size:0.78rem;color:var(--silver);margin-top:4px}
+  @media(max-width:640px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+
+  /* Share box */
+  .share-box{background:rgba(43,79,168,0.12);border:1px solid rgba(43,79,168,0.3);border-radius:8px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .share-box p{font-size:0.85rem;color:var(--silver);flex:1;min-width:200px}
+  .share-link{font-size:0.85rem;color:var(--blue-light);font-family:monospace}
+  .btn-copy{background:transparent;border:1px solid rgba(43,79,168,0.5);border-radius:4px;color:var(--blue-light);padding:6px 14px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+  .btn-copy:hover{background:rgba(43,79,168,0.2)}
+
+  /* Toolbar */
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  input[type=text],input[type=search],select{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:5px;padding:9px 14px;color:var(--white);font-family:'Barlow',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s}
+  input[type=search]{min-width:240px}
+  select{cursor:pointer;min-width:140px}
+  select option{background:var(--dark-mid)}
+  input:focus,select:focus{border-color:var(--blue-light)}
+  .toolbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .count-chip{font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--silver);padding:6px 14px;border:1px solid rgba(255,255,255,0.1);border-radius:20px;white-space:nowrap}
+
+  /* Table */
+  .card{background:var(--dark-mid);border:1px solid rgba(255,255,255,0.07);border-radius:8px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:0.88rem}
+  thead th{font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--silver);padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.08);text-align:left;white-space:nowrap;cursor:pointer;user-select:none}
+  thead th:hover{color:var(--white)}
+  thead th .sort-icon{opacity:0.4;margin-left:4px;font-size:0.65rem}
+  thead th.sorted .sort-icon{opacity:1;color:var(--gold)}
   tbody tr{border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:background 0.15s}
   tbody tr:hover{background:rgba(255,255,255,0.03)}
-  tbody td{padding:12px;vertical-align:top}
+  tbody td{padding:12px 14px;vertical-align:middle}
   .name-cell{font-weight:600}
   .meta{font-size:0.8rem;color:var(--silver);margin-top:2px}
-  .participants{font-size:0.85rem;color:#c0c8d8}
-  .empty{color:var(--silver);text-align:center;padding:40px;font-size:0.9rem}
+  .badge-new{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:rgba(232,184,75,0.15);color:var(--gold);border:1px solid rgba(232,184,75,0.3);border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+  .badge-multi{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:rgba(43,79,168,0.2);color:var(--blue-light);border:1px solid rgba(43,79,168,0.3);border-radius:3px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+  .empty{color:var(--silver);text-align:center;padding:48px;font-size:0.9rem}
 
   /* Detail panel */
   .detail-panel{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;align-items:center;justify-content:center;padding:20px}
@@ -44,13 +71,7 @@
   .detail-label{color:var(--silver);white-space:nowrap}
   .detail-value{font-weight:500;text-align:right;word-break:break-word}
   .section-head{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin:20px 0 10px;border-bottom:1px solid rgba(232,184,75,0.2);padding-bottom:6px}
-  .share-box{background:rgba(43,79,168,0.12);border:1px solid rgba(43,79,168,0.3);border-radius:8px;padding:16px 20px;margin-bottom:20px}
-  .share-box p{font-size:0.88rem;color:var(--silver);margin-bottom:10px}
-  .share-link{font-size:0.9rem;color:var(--blue-light);word-break:break-all;font-family:monospace}
-  .btn-copy{background:transparent;border:1px solid rgba(43,79,168,0.5);border-radius:4px;color:var(--blue-light);padding:6px 14px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;margin-top:10px}
-  .btn-copy:hover{background:rgba(43,79,168,0.2)}
 </style>
-  <!-- PWA -->
   <link rel="manifest" href="/manifest-admin.json" />
   <link rel="apple-touch-icon" href="/images/apple-touch-icon-admin.png" />
   <meta name="theme-color" content="#3d65cc" />
@@ -73,32 +94,71 @@
 
 <div class="page">
 
-  <div style="margin-bottom:28px">
+  <div style="margin-bottom:20px">
     <div style="font-size:0.8rem;color:var(--silver);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px">Admin</div>
     <div class="page-title">Waiver Submissions</div>
-    <div class="page-sub">All signed waivers, newest first. Click a row to see full details.</div>
+    <div class="page-sub">All signed waivers. Click a row to see full details.</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Waivers</div>
+      <div class="stat-val" id="statTotal">—</div>
+      <div class="stat-sub">all time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">This Month</div>
+      <div class="stat-val" id="statMonth">—</div>
+      <div class="stat-sub" id="statMonthLabel">signed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">This Week</div>
+      <div class="stat-val" id="statWeek">—</div>
+      <div class="stat-sub">last 7 days</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Multi-Participant</div>
+      <div class="stat-val" id="statMulti">—</div>
+      <div class="stat-sub">2+ athletes per waiver</div>
+    </div>
   </div>
 
   <!-- Share link -->
   <div class="share-box">
-    <p>Share this link with athletes and families to sign the waiver digitally before their first visit:</p>
-    <div class="share-link" id="waiver-url">https://nitrosportsacademy.com/waiver.html</div>
+    <p>Share this link with athletes and families to sign the waiver before their first visit:</p>
+    <span class="share-link">https://nitrosportsacademy.com/waiver.html</span>
     <button class="btn-copy" onclick="copyLink()">Copy Link</button>
   </div>
 
+  <!-- Toolbar -->
   <div class="toolbar">
-    <input type="search" id="searchInput" placeholder="Search by name or guardian…" oninput="filterTable()" />
-    <div class="count-chip" id="countChip">— waivers</div>
+    <input type="search" id="searchInput" placeholder="Search by name, guardian, or email…" oninput="applyFilters()" />
+    <select id="filterPeriod" onchange="applyFilters()">
+      <option value="">All time</option>
+      <option value="7">Last 7 days</option>
+      <option value="30">Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="365">This year</option>
+    </select>
+    <select id="filterCount" onchange="applyFilters()">
+      <option value="">All waivers</option>
+      <option value="1">Single athlete</option>
+      <option value="2">2+ athletes</option>
+    </select>
+    <div class="toolbar-right">
+      <div class="count-chip" id="countChip">— waivers</div>
+    </div>
   </div>
 
-  <div class="card" style="padding:0;overflow:hidden">
+  <div class="card">
     <table>
       <thead>
         <tr>
-          <th>Participants</th>
-          <th>Guardian</th>
-          <th>Emergency Phone</th>
-          <th>Signed</th>
+          <th onclick="sortBy('participant_1_name')" id="th-name">Athlete(s) <span class="sort-icon">↕</span></th>
+          <th onclick="sortBy('guardian_name')" id="th-guardian">Guardian <span class="sort-icon">↕</span></th>
+          <th>Contact</th>
+          <th onclick="sortBy('signed_at')" id="th-signed" class="sorted">Signed <span class="sort-icon">↓</span></th>
         </tr>
       </thead>
       <tbody id="waiversBody">
@@ -120,6 +180,8 @@
 <script>
 const API = 'https://nitro-crm.nicholas-vastano.workers.dev';
 let allWaivers = [];
+let sortCol = 'signed_at';
+let sortAsc = false;
 
 function getToken() {
   const t = localStorage.getItem('nitro_token');
@@ -132,81 +194,133 @@ function logout() { localStorage.removeItem('nitro_token'); window.location.href
 function fmt(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
+  return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+function fmtFull(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
   return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) + ' ' +
          d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
 }
 
-function participantSummary(w) {
-  const parts = [w.participant_1_name];
-  if (w.participant_2_name) parts.push(w.participant_2_name);
-  if (w.participant_3_name) parts.push(w.participant_3_name);
-  return parts.join(', ');
+function isNew(iso) {
+  if (!iso) return false;
+  return (Date.now() - new Date(iso)) < 7 * 24 * 60 * 60 * 1000;
+}
+function isThisMonth(iso) {
+  if (!iso) return false;
+  const d = new Date(iso), n = new Date();
+  return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear();
+}
+function participantCount(w) {
+  return [w.participant_1_name, w.participant_2_name, w.participant_3_name].filter(Boolean).length;
 }
 
 async function loadWaivers() {
   const res = await fetch(`${API}/waivers`, { headers: authHeaders() });
   if (res.status === 401) { logout(); return; }
   allWaivers = await res.json();
-  filterTable();
+  updateStats();
+  applyFilters();
 }
 
-function filterTable() {
+function updateStats() {
+  const now = new Date();
+  const monthName = now.toLocaleDateString('en-US', { month: 'long' });
+  document.getElementById('statTotal').textContent = allWaivers.length;
+  document.getElementById('statMonth').textContent = allWaivers.filter(w => isThisMonth(w.signed_at)).length;
+  document.getElementById('statMonthLabel').textContent = monthName;
+  document.getElementById('statWeek').textContent = allWaivers.filter(w => isNew(w.signed_at)).length;
+  document.getElementById('statMulti').textContent = allWaivers.filter(w => participantCount(w) > 1).length;
+}
+
+function sortBy(col) {
+  if (sortCol === col) { sortAsc = !sortAsc; }
+  else { sortCol = col; sortAsc = col !== 'signed_at'; }
+  document.querySelectorAll('thead th').forEach(th => th.classList.remove('sorted'));
+  const thMap = { participant_1_name: 'th-name', guardian_name: 'th-guardian', signed_at: 'th-signed' };
+  const el = document.getElementById(thMap[col]);
+  if (el) {
+    el.classList.add('sorted');
+    el.querySelector('.sort-icon').textContent = sortAsc ? '↑' : '↓';
+  }
+  applyFilters();
+}
+
+function applyFilters() {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  const filtered = allWaivers.filter(w => {
-    const haystack = [
-      w.participant_1_name, w.participant_2_name, w.participant_3_name,
-      w.guardian_name, w.guardian_email
-    ].filter(Boolean).join(' ').toLowerCase();
-    return !q || haystack.includes(q);
+  const days = parseInt(document.getElementById('filterPeriod').value) || 0;
+  const countFilter = document.getElementById('filterCount').value;
+  const cutoff = days ? Date.now() - days * 86400000 : 0;
+
+  let filtered = allWaivers.filter(w => {
+    if (q) {
+      const hay = [w.participant_1_name, w.participant_2_name, w.participant_3_name,
+                   w.guardian_name, w.guardian_email].filter(Boolean).join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (cutoff && new Date(w.signed_at) < cutoff) return false;
+    if (countFilter === '1' && participantCount(w) > 1) return false;
+    if (countFilter === '2' && participantCount(w) < 2) return false;
+    return true;
   });
 
-  const body = document.getElementById('waiversBody');
-  document.getElementById('countChip').textContent = `${filtered.length} waiver${filtered.length !== 1 ? 's' : ''}`;
+  filtered.sort((a, b) => {
+    let av = a[sortCol] ?? '', bv = b[sortCol] ?? '';
+    if (sortCol === 'signed_at') { av = new Date(av); bv = new Date(bv); }
+    else { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+    return sortAsc ? (av > bv ? 1 : -1) : (av < bv ? 1 : -1);
+  });
 
+  document.getElementById('countChip').textContent = `${filtered.length} waiver${filtered.length !== 1 ? 's' : ''}`;
+  const body = document.getElementById('waiversBody');
   if (!filtered.length) {
     body.innerHTML = `<tr><td colspan="4" class="empty">${q ? 'No waivers match your search.' : 'No waivers on file yet.'}</td></tr>`;
     return;
   }
 
-  body.innerHTML = filtered.map(w => `
-    <tr onclick="openDetail('${w.id}')">
+  body.innerHTML = filtered.map(w => {
+    const count = participantCount(w);
+    const newBadge = isNew(w.signed_at) ? '<span class="badge-new">New</span>' : '';
+    const multiBadge = count > 1 ? `<span class="badge-multi">${count} athletes</span>` : '';
+    return `<tr onclick="openDetail('${w.id}')">
       <td>
-        <div class="name-cell">${w.participant_1_name}${w.participant_1_age ? `, age ${w.participant_1_age}` : ''}</div>
+        <div class="name-cell">${w.participant_1_name}${w.participant_1_age ? `, <span style="color:var(--silver);font-weight:400">age ${w.participant_1_age}</span>` : ''}${newBadge}${multiBadge}</div>
         ${w.participant_2_name ? `<div class="meta">${w.participant_2_name}${w.participant_2_age ? `, age ${w.participant_2_age}` : ''}</div>` : ''}
         ${w.participant_3_name ? `<div class="meta">${w.participant_3_name}${w.participant_3_age ? `, age ${w.participant_3_age}` : ''}</div>` : ''}
       </td>
       <td>${w.guardian_name ?? '<span style="color:var(--silver)">—</span>'}</td>
-      <td>${w.emergency_phone}</td>
-      <td style="white-space:nowrap;color:var(--silver)">${fmt(w.signed_at)}</td>
-    </tr>`).join('');
+      <td>
+        <div style="font-size:0.85rem">${w.emergency_phone ?? '—'}</div>
+        ${w.guardian_email ? `<div class="meta">${w.guardian_email}</div>` : ''}
+      </td>
+      <td style="color:var(--silver);white-space:nowrap;font-size:0.85rem">${fmt(w.signed_at)}</td>
+    </tr>`;
+  }).join('');
 }
 
 function openDetail(id) {
   const w = allWaivers.find(x => x.id === id);
   if (!w) return;
-
   const row = (label, val) =>
     `<div class="detail-row"><span class="detail-label">${label}</span><span class="detail-value">${val || '—'}</span></div>`;
-
   let html = `<div class="section-head">Participants</div>`;
   html += row('Participant 1', w.participant_1_name + (w.participant_1_age ? ` (age ${w.participant_1_age})` : ''));
   if (w.participant_2_name) html += row('Participant 2', w.participant_2_name + (w.participant_2_age ? ` (age ${w.participant_2_age})` : ''));
   if (w.participant_3_name) html += row('Participant 3', w.participant_3_name + (w.participant_3_age ? ` (age ${w.participant_3_age})` : ''));
-
   html += `<div class="section-head">Guardian / Contact</div>`;
   html += row('Guardian Name', w.guardian_name);
   html += row('Guardian Email', w.guardian_email);
   html += row('Emergency Phone', w.emergency_phone);
-
   html += `<div class="section-head">Signature &amp; Submission</div>`;
   html += row('Electronic Signature', w.signature ? `<em>${w.signature}</em>` : '—');
-  html += row('Signed At', fmt(w.signed_at));
+  html += row('Signed At', fmtFull(w.signed_at));
   html += row('IP Address', w.ip_address);
   html += row('Record ID', `<span style="font-family:monospace;font-size:0.8rem">${w.id}</span>`);
-
   document.getElementById('detailContent').innerHTML = html;
   document.getElementById('detailPanel').classList.add('open');
 }
+
 function closeDetail() { document.getElementById('detailPanel').classList.remove('open'); }
 
 function copyLink() {
