@@ -995,8 +995,8 @@ var src_default = {
         if (b.player_email) {
           try { await sendAutoConfirmedEmail({ ...b }, id, env); } catch(e) { console.error("Player confirmation email error:", e.message); }
         }
-        // SMS: member booking confirmation (always send if phone provided)
-        if (b.player_phone) {
+        // SMS: member booking confirmation (only if opted in)
+        if (b.player_phone && smsConsent) {
           try {
             await sendSMS(env, b.player_phone,
               `Nitro Sports Academy: You're booked! ${cageLabel} on ${b.date} at ${b.time}. Questions? Text Pedro at 615-870-8077. Reply STOP to opt out.`
