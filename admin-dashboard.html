@@ -38,6 +38,7 @@
   .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase}
   .badge-active{background:rgba(43,168,79,0.2);color:#4caf6e;border:1px solid rgba(43,168,79,0.3)}
   .badge-expired{background:rgba(220,50,50,0.2);color:#ff7b7b;border:1px solid rgba(220,50,50,0.3)}
+  .badge-declined{background:rgba(220,53,69,0.15);color:#f87171;border:1px solid rgba(220,53,69,0.4)}
   .badge-pending{background:rgba(232,184,75,0.2);color:var(--gold);border:1px solid rgba(232,184,75,0.3)}
   .badge-household{background:rgba(43,79,168,0.2);color:var(--blue-light);border:1px solid rgba(43,79,168,0.3)}
   .due-amount{font-family:'Oswald',sans-serif;font-size:1rem;color:var(--gold)}
@@ -187,6 +188,7 @@
     <button class="stat" onclick="goToActiveClients()"><div class="stat-num" id="stat-total">—</div><div class="stat-label">Active Members<span class="go-arrow">→</span></div></button>
     <button class="stat" onclick="goToMonthlyClients()"><div class="stat-num" id="stat-monthly">—</div><div class="stat-label">Monthly<span class="go-arrow">→</span></div></button>
     <button class="stat" onclick="goToExpiredClients()"><div class="stat-num" id="stat-expired">—</div><div class="stat-label">Expired<span class="go-arrow">→</span></div></button>
+    <button class="stat" onclick="goToDeclinedClients()" id="stat-declined-btn" style="display:none"><div class="stat-num" id="stat-declined" style="color:#f87171">—</div><div class="stat-label" style="color:#f87171">Card Declined<span class="go-arrow">→</span></div></button>
     <button class="stat" onclick="goToRenewals()"><div class="stat-num" id="stat-renewals">—</div><div class="stat-label">Unpaid / Due Soon<span class="go-arrow">→</span></div></button>
     <button class="stat" onclick="goToBalanceOwed()"><div class="stat-num" id="stat-due">—</div><div class="stat-label">Balance Owed<span class="go-arrow">→</span></div></button>
   </div>
@@ -223,6 +225,7 @@
         <option value="">All Statuses</option>
         <option value="active">Active</option>
         <option value="expired">Inactive</option>
+        <option value="declined">Card Declined</option>
         <option value="pending">Pending</option>
       </select>
       <select id="membershipFilter" onchange="filterClients()">
@@ -498,8 +501,8 @@ function membershipLabel(type, squareSubscriptionId) {
   return { individual: 'Individual', family_2: 'Family (2)', family_3plus: 'Family (3+)' }[type] ?? '—';
 }
 function badgeHtml(status) {
-  const cls = { active: 'badge-active', expired: 'badge-expired', pending: 'badge-pending' }[status] ?? 'badge-pending';
-  const label = { active: 'Active', expired: 'Inactive', pending: 'Pending' }[status] ?? (status ?? 'None');
+  const cls = { active: 'badge-active', expired: 'badge-expired', pending: 'badge-pending', declined: 'badge-declined' }[status] ?? 'badge-pending';
+  const label = { active: 'Active', expired: 'Inactive', pending: 'Pending', declined: 'Declined' }[status] ?? (status ?? 'None');
   return `<span class="badge ${cls}">${label}</span>`;
 }
 
@@ -604,6 +607,13 @@ function goToMonthlyClients() {
 function goToExpiredClients() {
   switchView('clients');
   document.getElementById('statusFilter').value = 'expired';
+  filterClients();
+  document.querySelector('.view-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function goToDeclinedClients() {
+  switchView('clients');
+  document.getElementById('statusFilter').value = 'declined';
   filterClients();
   document.querySelector('.view-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -933,9 +943,16 @@ async function loadClients() {
   const activeClients = clients.filter(c => c.membership_status === 'active');
   const monthlyClients = activeClients.filter(c => c.square_subscription_id);
   const expiredClients = clients.filter(c => c.membership_status === 'expired');
+  const declinedClients = clients.filter(c => c.membership_status === 'declined');
   document.getElementById('stat-total').textContent = activeClients.length;
   document.getElementById('stat-monthly').textContent = monthlyClients.length;
   document.getElementById('stat-expired').textContent = expiredClients.length;
+  if (declinedClients.length > 0) {
+    document.getElementById('stat-declined').textContent = declinedClients.length;
+    document.getElementById('stat-declined-btn').style.display = '';
+  } else {
+    document.getElementById('stat-declined-btn').style.display = 'none';
+  }
   const totalDue = clients.reduce((s, c) => s + (c.amount_due ?? 0), 0);
   document.getElementById('stat-due').textContent = `$${totalDue.toFixed(0)}`;
   filterClients();
