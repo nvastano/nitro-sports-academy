@@ -2535,7 +2535,8 @@ var src_default = {
         ? await env.DB.prepare("SELECT * FROM clients WHERE id = ?").bind(m.client_id).first()
         : await env.DB.prepare("SELECT * FROM clients WHERE household_id = ? AND household_role = 'contact'").bind(m.household_id).first();
       if (!client) return err("Could not find a client to bill for this membership", 404);
-      const price = m.custom_price ?? MEMBERSHIP_PRICES[m.type] ?? 0;
+      const isMonthly = !!m.square_subscription_id;
+      const price = m.custom_price ?? (isMonthly ? (m.amount_paid || (m.type === "family_3plus" ? 60 : 40)) : MEMBERSHIP_PRICES[m.type] ?? 0);
       const planLabel = MEMBERSHIP_TYPE_LABEL[m.type] ?? m.type;
       const link = await createMembershipPaymentLink(mid, planLabel, price, client.email, env);
       await env.DB.prepare("UPDATE memberships SET pending_renewal_order_id=? WHERE id=?").bind(link.orderId, mid).run();
