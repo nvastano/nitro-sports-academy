@@ -481,6 +481,7 @@ function renderMembership(m) {
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn-gold" onclick="sendDeclinedPaymentLink('${m.id}', 'copy')">Copy Payment Link</button>
           <button class="btn-primary" onclick="sendDeclinedPaymentLink('${m.id}', 'sms')">Text Member</button>
+          <button class="btn-primary" onclick="openDeclinedEmailCompose('${m.id}')">Email Member</button>
         </div>
         <div id="declinedLinkPanel" style="margin-top:10px"></div>
       </div>` : ''}
@@ -493,6 +494,20 @@ function renderMembership(m) {
       </div>
       <div id="renewalLinkPanel"></div>
     </div>`;
+}
+
+async function openDeclinedEmailCompose(membershipId) {
+  const panel = document.getElementById('declinedLinkPanel');
+  panel.textContent = 'Generating…';
+  const res = await fetch(`${API}/memberships/${membershipId}/renewal-link`, { method: 'POST', headers: authHeaders() });
+  panel.textContent = '';
+  if (!res.ok) { showToast('Error generating payment link', 'error'); return; }
+  const data = await res.json();
+  _renewalMembershipId = membershipId;
+  document.getElementById('renewalEmailTo').value = data.client_email ?? '';
+  document.getElementById('renewalEmailSubject').value = data.email_subject ?? '';
+  document.getElementById('renewalEmailBody').value = data.email_body ?? '';
+  document.getElementById('renewalEmailModal').classList.add('open');
 }
 
 async function sendDeclinedPaymentLink(membershipId, action) {

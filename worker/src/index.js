@@ -2540,9 +2540,16 @@ var src_default = {
       const link = await createMembershipPaymentLink(mid, planLabel, price, client.email, env);
       await env.DB.prepare("UPDATE memberships SET pending_renewal_order_id=? WHERE id=?").bind(link.orderId, mid).run();
       const firstName = client.first_name ?? "there";
-      const emailSubject = `Time to renew your Nitro Sports Academy membership`;
-      const emailBody = `Hi ${firstName},\n\nYour ${planLabel} membership ($${price.toFixed(2)}) is due for renewal. You can pay securely here:\n${link.url}\n\nOnce paid, your access stays active without any interruption. Let us know if you have any questions!\n\n- Pedro\nNitro Sports Academy`;
-      const textBody = `Hi ${firstName}, this is Pedro at Nitro Sports Academy. Your ${planLabel} membership ($${price.toFixed(2)}) is due for renewal. Pay here to keep your access active: ${link.url}`;
+      const isDeclined = m.status === "declined";
+      const emailSubject = isDeclined
+        ? `Action needed: payment failed for your Nitro Sports Academy membership`
+        : `Time to renew your Nitro Sports Academy membership`;
+      const emailBody = isDeclined
+        ? `Hi ${firstName},\n\nWe weren't able to process your monthly membership payment of $${price.toFixed(2)} — your card on file was declined.\n\nNo worries! You can update your payment info and complete the charge securely here:\n${link.url}\n\nIf you have any questions or need help, just reply to this email or text Pedro at (615) 870-8077.\n\n- Pedro\nNitro Sports Academy`
+        : `Hi ${firstName},\n\nYour ${planLabel} membership ($${price.toFixed(2)}) is due for renewal. You can pay securely here:\n${link.url}\n\nOnce paid, your access stays active without any interruption. Let us know if you have any questions!\n\n- Pedro\nNitro Sports Academy`;
+      const textBody = isDeclined
+        ? `Hi ${firstName}, this is Pedro at Nitro Sports Academy. Your monthly membership payment of $${price.toFixed(2)} didn't go through. Use this link to update your payment and get squared away: ${link.url}`
+        : `Hi ${firstName}, this is Pedro at Nitro Sports Academy. Your ${planLabel} membership ($${price.toFixed(2)}) is due for renewal. Pay here to keep your access active: ${link.url}`;
       return json({
         url: link.url,
         order_id: link.orderId,
