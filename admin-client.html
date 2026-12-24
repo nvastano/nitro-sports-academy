@@ -24,6 +24,7 @@
   .badge-active{background:rgba(43,168,79,0.2);color:#4caf6e;border:1px solid rgba(43,168,79,0.3)}
   .badge-expired{background:rgba(220,50,50,0.2);color:#ff7b7b;border:1px solid rgba(220,50,50,0.3)}
   .badge-pending{background:rgba(232,184,75,0.2);color:var(--gold);border:1px solid rgba(232,184,75,0.3)}
+  .badge-declined{background:rgba(220,53,69,0.15);color:#f87171;border:1px solid rgba(220,53,69,0.4)}
   .badge-household{background:rgba(43,79,168,0.2);color:var(--blue-light);border:1px solid rgba(43,79,168,0.3);cursor:pointer}
   .badge-household:hover{background:rgba(43,79,168,0.35)}
   .tabs{display:flex;gap:4px;border-bottom:2px solid rgba(255,255,255,0.08);margin-bottom:28px}
@@ -420,7 +421,7 @@ function membershipLabel(type, isMonthly) {
   return { individual: 'Individual', family_2: 'Family (2 siblings)', family_3plus: 'Family (3+ siblings)' }[type] ?? '—';
 }
 function badgeHtml(status) {
-  const cls = { active: 'badge-active', expired: 'badge-expired', pending: 'badge-pending' }[status] ?? 'badge-pending';
+  const cls = { active: 'badge-active', expired: 'badge-expired', pending: 'badge-pending', declined: 'badge-declined' }[status] ?? 'badge-pending';
   return `<span class="badge ${cls}">${status ?? 'none'}</span>`;
 }
 
@@ -473,6 +474,16 @@ function renderMembership(m) {
       <p style="color:var(--silver);font-size:0.8rem;margin-bottom:8px">BALANCE DUE</p>
       <div class="mem-due">$${(m.amount_due ?? 0).toFixed(2)}</div>
       `}
+      ${isMonthly && m.status === 'declined' ? `
+      <div style="background:rgba(220,53,69,0.1);border:1px solid rgba(220,53,69,0.3);border-radius:8px;padding:14px 16px;margin-bottom:14px">
+        <div style="color:#f87171;font-weight:700;font-size:0.85rem;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px">⚠ Payment Declined</div>
+        <div style="color:#9AA0B4;font-size:0.85rem;margin-bottom:12px">Card on file was declined. Send the member a payment link to update their card and pay.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-gold" onclick="sendDeclinedPaymentLink('${m.id}', 'copy')">Copy Payment Link</button>
+          <button class="btn-primary" onclick="sendDeclinedPaymentLink('${m.id}', 'sms')">Text Member</button>
+        </div>
+        <div id="declinedLinkPanel" style="margin-top:10px"></div>
+      </div>` : ''}
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
         ${!isMonthly ? `<button class="btn-gold" id="renewalLinkBtn" onclick="openRenewalEmailCompose('${m.id}')">Send Payment Email</button>` : ''}
         ${!isMonthly && (m.amount_due ?? 0) > 0 ? `<button class="btn-primary" onclick="markMembershipPaid('${m.id}')">Mark Paid</button>` : ''}
@@ -482,6 +493,27 @@ function renderMembership(m) {
       </div>
       <div id="renewalLinkPanel"></div>
     </div>`;
+}
+
+async function sendDeclinedPaymentLink(membershipId, action) {
+  const panel = document.getElementById('declinedLinkPanel');
+  panel.textContent = 'Generating link…';
+  const res = await fetch(`${API}/memberships/${membershipId}/renewal-link`, { method: 'POST', headers: authHeaders() });
+  if (!res.ok) { panel.textContent = ''; showToast('Error generating payment link', 'error'); return; }
+  const data = await res.json();
+  if (action === 'copy') {
+    try { await navigator.clipboard.writeText(data.url); showToast('Payment link copied!', 'success'); } catch { showToast(data.url, 'info'); }
+    panel.textContent = '';
+  } else if (action === 'sms') {
+    if (!data.client_phone) { showToast('No phone number on file for this member', 'error'); panel.textContent = ''; return; }
+    const smsRes = await fetch(`${API}/memberships/${membershipId}/send-payment-sms`, {
+      method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: data.client_phone, text_body: data.text_body })
+    });
+    panel.textContent = '';
+    if (smsRes.ok) showToast(`Text sent to ${data.client_phone}`, 'success');
+    else showToast('Error sending text', 'error');
+  }
 }
 
 let _renewalMembershipId = null;

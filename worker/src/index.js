@@ -2556,6 +2556,14 @@ var src_default = {
         text_body: textBody
       });
     }
+    const sendPaymentSmsMatch = path.match(/^\/memberships\/([^/]+)\/send-payment-sms$/);
+    if (sendPaymentSmsMatch && method === "POST") {
+      const mid = sendPaymentSmsMatch[1];
+      const { phone, text_body } = await request.json();
+      if (!phone || !text_body) return err("phone and text_body are required");
+      await sendSMS(env, phone, text_body);
+      return json({ ok: true });
+    }
     const sendRenewalEmailMatch = path.match(/^\/memberships\/([^/]+)\/send-renewal-email$/);
     if (sendRenewalEmailMatch && method === "POST") {
       const mid = sendRenewalEmailMatch[1];
