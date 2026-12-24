@@ -981,6 +981,34 @@ var src_default = {
       const id = uuid();
       const cageLabel = CAGE_LABEL[b.cage] ?? b.cage;
 
+      // Alert if known client with non-active membership books
+      if (!isMember) {
+        const e = (b.player_email ?? "").trim().toLowerCase();
+        const p = normalizePhone(b.player_phone);
+        let knownClient = null;
+        if (e) knownClient = await env.DB.prepare(`SELECT c.first_name, c.last_name, m.status FROM clients c ${MEMBERSHIP_JOIN} WHERE trim(lower(c.email))=?`).bind(e).first();
+        if (!knownClient && p) {
+          const { results } = await env.DB.prepare(`SELECT c.first_name, c.last_name, c.phone, m.status FROM clients c ${MEMBERSHIP_JOIN}`).all();
+          knownClient = results.find(c => normalizePhone(c.phone) === p) ?? null;
+        }
+        if (knownClient && knownClient.status && knownClient.status !== "active") {
+          const alertMsg = `⚠️ Inactive member booked: ${b.player_name} (${knownClient.status?.toUpperCase()}) just booked ${cageLabel} on ${b.date} at ${b.time}.`;
+          try { await sendSMS(env, "+16158708077", alertMsg); } catch(e) { console.error("Alert SMS error:", e.message); }
+          try {
+            await fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+              body: JSON.stringify({
+                from: "Nitro Sports Academy <noreply@nitrosportsacademy.com>",
+                to: ["coach.pedro.tn@gmail.com", "nicholas.vastano@gmail.com"],
+                subject: `⚠️ Inactive member booked a cage — ${b.player_name}`,
+                text: `${alertMsg}\n\nMembership status: ${knownClient.status}\nEmail: ${b.player_email ?? '—'}\nPhone: ${b.player_phone ?? '—'}`
+              })
+            });
+          } catch(e) { console.error("Alert email error:", e.message); }
+        }
+      }
+
       if (isMember) {
         await env.DB.prepare(
           `INSERT INTO bookings (id,client_id,date,time,discipline,player_name,player_email,player_phone,status,cage_assigned,booking_type,duration,is_member,payment_status,sms_consent)
