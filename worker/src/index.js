@@ -251,7 +251,10 @@ async function createSquarePaymentLink(bookingId, booking, price, duration, env)
   return { url: data.payment_link.url, orderId: data.payment_link.order_id };
 }
 __name(createSquarePaymentLink, "createSquarePaymentLink");
-async function createMembershipPaymentLink(membershipId, planLabel, price, email, env) {
+async function createMembershipPaymentLink(membershipId, planLabel, price, email, env, opts = {}) {
+  const prePopulated = {};
+  if (email) prePopulated.buyer_email = email;
+  if (opts.phone) prePopulated.buyer_phone_number = opts.phone.replace(/\D/g, "").replace(/^(\d{10})$/, "+1$1").replace(/^(\d{11})$/, "+$1");
   const res = await fetch(`${squareBase(env)}/v2/online-checkout/payment-links`, {
     method: "POST",
     headers: {
@@ -262,14 +265,14 @@ async function createMembershipPaymentLink(membershipId, planLabel, price, email
     body: JSON.stringify({
       idempotency_key: uuid(),
       quick_pay: {
-        name: `Nitro Sports Academy Membership — ${planLabel}`,
+        name: opts.productName ?? `Nitro Sports Academy Membership — ${planLabel}`,
         price_money: { amount: Math.round(price * 100), currency: "USD" },
         location_id: squareLocationId(env)
       },
       checkout_options: {
         redirect_url: `https://nitrosportsacademy.com/membership-signup.html?payment=success&membership=${membershipId}`
       },
-      pre_populated_data: email ? { buyer_email: email } : void 0
+      pre_populated_data: Object.keys(prePopulated).length ? prePopulated : void 0
     })
   });
   if (!res.ok) throw new Error(`Square payment link error ${res.status}: ${await res.text()}`);
@@ -2536,12 +2539,16 @@ var src_default = {
         : await env.DB.prepare("SELECT * FROM clients WHERE household_id = ? AND household_role = 'contact'").bind(m.household_id).first();
       if (!client) return err("Could not find a client to bill for this membership", 404);
       const isMonthly = !!m.square_subscription_id;
+      const isDeclined = m.status === "declined";
       const price = m.custom_price ?? (isMonthly ? (m.amount_paid || (m.type === "family_3plus" ? 60 : 40)) : MEMBERSHIP_PRICES[m.type] ?? 0);
       const planLabel = MEMBERSHIP_TYPE_LABEL[m.type] ?? m.type;
-      const link = await createMembershipPaymentLink(mid, planLabel, price, client.email, env);
+      const linkOpts = {
+        phone: client.phone ?? null,
+        productName: isDeclined ? `Nitro Sports Academy — Monthly Membership Payment` : null
+      };
+      const link = await createMembershipPaymentLink(mid, planLabel, price, client.email, env, linkOpts);
       await env.DB.prepare("UPDATE memberships SET pending_renewal_order_id=? WHERE id=?").bind(link.orderId, mid).run();
       const firstName = client.first_name ?? "there";
-      const isDeclined = m.status === "declined";
       const emailSubject = isDeclined
         ? `Action needed: payment failed for your Nitro Sports Academy membership`
         : `Time to renew your Nitro Sports Academy membership`;
