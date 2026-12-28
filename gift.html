@@ -3,21 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Christmas Lesson Gift | Nitro Sports Academy</title>
-  <meta name="description" content="Give the gift of baseball or softball lessons this Christmas. 8-pack with Coach Pedro at Nitro Sports Academy in Spring Hill, TN." />
+  <title>Lesson Gift Certificate | Nitro Sports Academy</title>
+  <meta name="description" content="Give the gift of baseball or softball lessons. 8-pack with Coach Pedro at Nitro Sports Academy in Spring Hill, TN." />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --christmas-red: #c0392b;
-      --christmas-green: #1a5c2a;
-      --christmas-gold: #E8B84B;
+      --accent: #3d65cc;
+      --accent-gold: #E8B84B;
       --dark: #0D1321;
       --dark-mid: #161c2d;
       --card-bg: #1C2540;
-      --blue: #3d65cc;
       --silver: #C8CDD9;
       --silver-dark: #9AA0B4;
       --white: #fff;
@@ -29,8 +27,8 @@
 
     /* Hero */
     .gift-hero {
-      background: linear-gradient(160deg, #0d1321 0%, #1a2a0d 50%, #0d1321 100%);
-      border-bottom: 2px solid rgba(192,57,43,0.4);
+      background: linear-gradient(160deg, #0d1321 0%, #111827 50%, #0d1321 100%);
+      border-bottom: 1px solid rgba(61,101,204,0.3);
       padding: 60px 20px 50px;
       text-align: center;
       position: relative;
@@ -39,12 +37,9 @@
     .gift-hero::before {
       content: '';
       position: absolute; inset: 0;
-      background: radial-gradient(ellipse at 50% 0%, rgba(192,57,43,0.12) 0%, transparent 70%);
+      background: radial-gradient(ellipse at 50% 0%, rgba(61,101,204,0.1) 0%, transparent 70%);
       pointer-events: none;
     }
-    .snow { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
-    .snowflake { position: absolute; top: -10px; color: rgba(255,255,255,0.6); font-size: 1rem; animation: fall linear infinite; }
-    @keyframes fall { to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
 
     .hero-eyebrow { display: none; }
     .hero-title {
@@ -54,7 +49,7 @@
       color: var(--white); line-height: 1.1;
       margin-bottom: 16px;
     }
-    .hero-title span { color: var(--christmas-gold); }
+    .hero-title span { color: var(--accent-gold); }
     .hero-sub {
       font-size: 1.05rem; color: var(--silver);
       max-width: 520px; margin: 0 auto 32px;
@@ -62,15 +57,15 @@
     }
     .ticket-preview {
       display: inline-block;
-      background: linear-gradient(135deg, #8B1A1A 0%, #c0392b 40%, #8B1A1A 100%);
-      border: 3px solid var(--christmas-gold);
+      background: linear-gradient(135deg, #1a2540 0%, #243060 40%, #1a2540 100%);
+      border: 2px solid rgba(61,101,204,0.6);
       border-radius: 12px;
       padding: 18px 32px;
       font-family: var(--font-display);
       font-size: 1.1rem; font-weight: 700;
       text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--christmas-gold);
-      box-shadow: 0 8px 32px rgba(192,57,43,0.4), 0 0 0 1px rgba(232,184,75,0.3);
+      color: var(--accent-gold);
+      box-shadow: 0 8px 32px rgba(61,101,204,0.25);
     }
 
     /* Main layout */
@@ -87,28 +82,28 @@
       cursor: pointer; transition: all 0.2s; position: relative;
       text-align: center;
     }
-    .pkg-card:hover { border-color: var(--christmas-gold); transform: translateY(-2px); }
+    .pkg-card:hover { border-color: var(--accent-gold); transform: translateY(-2px); }
     .pkg-card.selected {
-      border-color: var(--christmas-gold);
-      background: linear-gradient(135deg, #1C2540, #2a2010);
-      box-shadow: 0 0 0 1px rgba(232,184,75,0.3), 0 8px 32px rgba(232,184,75,0.1);
+      border-color: var(--accent-gold);
+      background: linear-gradient(135deg, #1C2540, #1e2850);
+      box-shadow: 0 0 0 1px rgba(232,184,75,0.3), 0 8px 32px rgba(61,101,204,0.15);
     }
     .pkg-badge {
       position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-      background: var(--christmas-green); color: #fff;
+      background: var(--accent); color: #fff;
       font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
       padding: 4px 14px; border-radius: 20px; white-space: nowrap;
     }
     .pkg-icon { font-size: 2.2rem; margin-bottom: 10px; }
     .pkg-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: var(--white); margin-bottom: 6px; }
     .pkg-sessions { font-size: 0.88rem; color: var(--silver-dark); margin-bottom: 14px; }
-    .pkg-price { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--christmas-gold); line-height: 1; }
+    .pkg-price { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--accent-gold); line-height: 1; }
     .pkg-per { font-size: 0.8rem; color: var(--silver-dark); margin-top: 4px; }
     .pkg-savings { font-size: 0.8rem; color: #4ade80; margin-top: 6px; font-weight: 600; }
     .check-mark {
       display: none; position: absolute; top: 12px; right: 12px;
       width: 24px; height: 24px; border-radius: 50%;
-      background: var(--christmas-gold); color: #000;
+      background: var(--accent-gold); color: #000;
       font-size: 0.75rem; font-weight: 700;
       align-items: center; justify-content: center;
     }
@@ -143,7 +138,7 @@
       transition: border-color 0.2s;
     }
     .field input:focus, .field select:focus, .field textarea:focus {
-      border-color: var(--christmas-gold);
+      border-color: var(--accent);
     }
     .field textarea { resize: vertical; min-height: 80px; }
     .field select option { background: #1C2540; }
@@ -159,22 +154,22 @@
       font-size: 1rem; font-weight: 700; cursor: pointer;
       transition: all 0.2s; text-align: center;
     }
-    .sport-btn:hover { border-color: rgba(232,184,75,0.5); }
+    .sport-btn:hover { border-color: rgba(61,101,204,0.5); }
     .sport-btn.active {
-      border-color: var(--christmas-gold);
-      background: rgba(232,184,75,0.1);
-      color: var(--christmas-gold);
+      border-color: var(--accent);
+      background: rgba(61,101,204,0.12);
+      color: var(--white);
     }
 
     /* Summary box */
     .summary-box {
-      background: rgba(26,92,42,0.15);
-      border: 1px solid rgba(26,92,42,0.5);
+      background: rgba(61,101,204,0.1);
+      border: 1px solid rgba(61,101,204,0.3);
       border-radius: 10px; padding: 20px 24px; margin-bottom: 24px;
     }
     .summary-box h3 {
       font-family: var(--font-display); font-size: 1rem; font-weight: 700;
-      color: #4ade80; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.05em;
       margin-bottom: 14px;
     }
     .summary-row {
@@ -186,22 +181,22 @@
     .summary-label { color: var(--silver-dark); }
     .summary-value { color: var(--white); font-weight: 600; }
     .summary-total { font-size: 1.1rem; }
-    .summary-total .summary-value { color: var(--christmas-gold); font-size: 1.3rem; }
+    .summary-total .summary-value { color: var(--accent-gold); font-size: 1.3rem; }
 
     /* CTA button */
     .btn-purchase {
       width: 100%; padding: 16px;
-      background: linear-gradient(135deg, #c0392b, #8B1A1A);
+      background: linear-gradient(135deg, #3d65cc, #2a4fa0);
       border: none; border-radius: 8px;
-      color: var(--christmas-gold); font-family: var(--font-display);
+      color: #fff; font-family: var(--font-display);
       font-size: 1.2rem; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.08em; cursor: pointer;
       transition: all 0.2s;
-      box-shadow: 0 4px 20px rgba(192,57,43,0.4);
+      box-shadow: 0 4px 20px rgba(61,101,204,0.4);
     }
     .btn-purchase:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 6px 28px rgba(192,57,43,0.6);
+      box-shadow: 0 6px 28px rgba(61,101,204,0.6);
     }
     .btn-purchase:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
@@ -266,11 +261,10 @@
 
 <!-- Hero -->
 <div class="gift-hero">
-  <div class="snow" id="snow"></div>
   <div style="position:relative; z-index:1;">
     <h1 class="hero-title">Give the Gift of<br><span>Baseball &amp; Softball</span></h1>
     <p class="hero-sub">Give your young athlete something that lasts — private, one-on-one lessons with Coach Pedro at Nitro Sports Academy in Spring Hill, TN.</p>
-    <div class="ticket-preview">🎁 Holiday Lesson Packages — Available Now</div>
+    <div class="ticket-preview">Lesson Gift Certificates — Available Now</div>
   </div>
 </div>
 
@@ -283,7 +277,7 @@
   <div class="packages" style="grid-template-columns:1fr;max-width:400px;margin-left:auto;margin-right:auto">
     <div class="pkg-card selected" id="pkg-8pack" onclick="selectPackage('8pack')">
       <div class="check-mark" style="display:flex">✓</div>
-      <div class="pkg-icon">🎁</div>
+      <div class="pkg-icon">⚾</div>
       <div class="pkg-name">8-Lesson Pack</div>
       <div class="pkg-sessions">8 private 30-min sessions with Coach Pedro</div>
       <div class="pkg-price">$360</div>
@@ -294,7 +288,7 @@
 
   <!-- Form -->
   <div class="form-card" id="formCard" style="display:none;">
-    <h2>🎁 Gift Details</h2>
+    <h2>Gift Details</h2>
 
     <div class="field">
       <label>Sport *</label>
@@ -327,7 +321,7 @@
 
     <!-- Summary -->
     <div class="summary-box" id="summaryBox">
-      <h3>✅ Order Summary</h3>
+      <h3>Order Summary</h3>
       <div class="summary-row"><span class="summary-label">Package</span><span class="summary-value" id="sum-pkg">—</span></div>
       <div class="summary-row"><span class="summary-label">Sport</span><span class="summary-value" id="sum-sport">Baseball</span></div>
       <div class="summary-row"><span class="summary-label">To</span><span class="summary-value" id="sum-to">—</span></div>
@@ -338,17 +332,17 @@
     <div class="err-msg" id="errMsg"></div>
 
     <button class="btn-purchase" id="purchaseBtn" onclick="purchase()">
-      🎄 Purchase Gift Certificate →
+      Purchase Gift Certificate →
     </button>
     <p class="footnote">Secure payment via Square. After payment, your printable gift certificate will be emailed to you and available to download immediately.</p>
   </div>
 
   <!-- Success (shown after Square redirect) -->
   <div class="success-box" id="successBox">
-    <div class="icon">🎄</div>
+    <div class="icon">✓</div>
     <h2>Payment Received!</h2>
-    <p style="margin-bottom:20px">Your gift certificate is on its way. Check your email for the printable version — it'll be ready to put under the tree.</p>
-    <p style="font-size:0.88rem; color:var(--silver-dark)">Questions? Call or text Pedro at <a href="tel:6158708077" style="color:var(--christmas-gold)">(615) 870-8077</a></p>
+    <p style="margin-bottom:20px">Your gift certificate is on its way. Check your email for the printable version — it'll arrive shortly.</p>
+    <p style="font-size:0.88rem; color:var(--silver-dark)">Questions? Call or text Pedro at <a href="tel:6158708077" style="color:var(--accent-gold)">(615) 870-8077</a></p>
   </div>
 
 </div>
@@ -370,19 +364,6 @@
 
   let selectedPackage = '8pack';
   let selectedSport = 'baseball';
-
-  // Snow effect
-  const snow = document.getElementById('snow');
-  for (let i = 0; i < 18; i++) {
-    const s = document.createElement('span');
-    s.className = 'snowflake';
-    s.textContent = ['❄','❅','❆','✻'][Math.floor(Math.random()*4)];
-    s.style.left = Math.random() * 100 + '%';
-    s.style.animationDuration = (Math.random() * 6 + 5) + 's';
-    s.style.animationDelay = (Math.random() * 8) + 's';
-    s.style.fontSize = (Math.random() * 0.8 + 0.6) + 'rem';
-    snow.appendChild(s);
-  }
 
   // Auto-show form since only one package
   document.getElementById('formCard').style.display = 'block';
@@ -466,7 +447,7 @@
       }
     } catch(e) {
       showErr('Something went wrong. Please try again or call (615) 870-8077.');
-      btn.textContent = '🎄 Purchase Gift Certificate →'; // reset
+      btn.textContent = 'Purchase Gift Certificate →'; // reset
       btn.disabled = false;
     }
   }
