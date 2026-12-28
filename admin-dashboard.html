@@ -1754,6 +1754,7 @@ function openPromoModal(id) {
   document.getElementById('pDiscountValue').value = p ? p.discount_value : '';
   const applies = p && p.applies_to ? JSON.parse(p.applies_to) : [];
   document.querySelectorAll('[name="pApplies"]').forEach(cb => cb.checked = !applies.length || applies.includes(cb.value));
+  document.querySelectorAll('[name="pAppliesMonthly"]').forEach(cb => cb.checked = !applies.length || applies.includes(cb.value));
   document.getElementById('pExpires').value = p && p.expires_at ? p.expires_at.slice(0, 10) : '';
   document.getElementById('pMaxUses').value = p && p.max_uses ? p.max_uses : '';
   document.getElementById('pActive').checked = p ? !!p.active : true;
@@ -1770,22 +1771,22 @@ function updatePromoTypeUI() {
   if (valueLabel) valueLabel.textContent = isFreeMonths ? 'Number of Months *' : 'Discount Value *';
   if (valuePlaceholder) valuePlaceholder.placeholder = isFreeMonths ? 'e.g. 1' : 'e.g. 50';
   if (annualRow) annualRow.style.display = isFreeMonths ? 'none' : '';
+  const monthlyRow = document.getElementById('pMonthlyPlans');
+  if (monthlyRow) monthlyRow.style.display = isFreeMonths ? '' : 'none';
   const noteRow = document.getElementById('pFreeMonthsNote');
   if (noteRow) noteRow.style.display = isFreeMonths ? '' : 'none';
-  if (isFreeMonths) {
-    const valueInput = document.getElementById('pDiscountValue');
-    if (valueInput) { valueInput.step = '1'; valueInput.min = '1'; }
-  } else {
-    const valueInput = document.getElementById('pDiscountValue');
-    if (valueInput) { valueInput.step = '0.01'; valueInput.min = '0'; }
-  }
+  const valueInput = document.getElementById('pDiscountValue');
+  if (valueInput) { valueInput.step = isFreeMonths ? '1' : '0.01'; valueInput.min = isFreeMonths ? '1' : '0'; }
 }
 
 function closePromoModal() { document.getElementById('promoModal').classList.remove('open'); }
 
 async function savePromo() {
-  const checked = [...document.querySelectorAll('[name="pApplies"]:checked')].map(c => c.value);
-  const all = [...document.querySelectorAll('[name="pApplies"]')];
+  const isFreeMonths = document.getElementById('pDiscountType').value === 'free_months';
+  const checkedEls = isFreeMonths ? document.querySelectorAll('[name="pAppliesMonthly"]:checked') : document.querySelectorAll('[name="pApplies"]:checked');
+  const allEls = isFreeMonths ? document.querySelectorAll('[name="pAppliesMonthly"]') : document.querySelectorAll('[name="pApplies"]');
+  const checked = [...checkedEls].map(c => c.value);
+  const all = [...allEls];
   const body = {
     code: document.getElementById('pCode').value.trim(),
     discount_type: document.getElementById('pDiscountType').value,
@@ -1888,9 +1889,18 @@ setupAddressAutocomplete('address-input', 'address-suggestions');
         </div>
         <div style="font-size:0.78rem;color:var(--silver);margin-top:6px">Leave all checked to apply to all plans</div>
       </div>
+      <div style="grid-column:1/-1" id="pMonthlyPlans" style="display:none">
+        <label>Applies To — Monthly Plans (check all that apply)</label>
+        <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem"><input type="checkbox" name="pAppliesMonthly" value="individual" checked> Individual ($40/mo)</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem"><input type="checkbox" name="pAppliesMonthly" value="family_2" checked> Family 2 ($40/mo)</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem"><input type="checkbox" name="pAppliesMonthly" value="family_3plus" checked> Family 3+ ($60/mo)</label>
+        </div>
+        <div style="font-size:0.78rem;color:var(--silver);margin-top:6px">Leave all checked to apply to all monthly plans</div>
+      </div>
       <div style="grid-column:1/-1" id="pFreeMonthsNote" style="display:none">
         <div style="font-size:0.82rem;color:var(--silver);background:rgba(61,101,204,0.1);border:1px solid rgba(61,101,204,0.3);border-radius:6px;padding:10px 14px">
-          Applies to monthly memberships only. The first N months of dues are waived — the member's subscription still starts on day 1.
+          Card is still required at signup — the first N months of dues are waived and normal billing resumes after.
         </div>
       </div>
       <div><label>Expires (optional)</label><input id="pExpires" type="date"></div>

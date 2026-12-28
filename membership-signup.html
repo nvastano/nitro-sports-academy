@@ -268,7 +268,7 @@
         <div style="font-size:0.85rem;font-weight:600;color:var(--silver);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px">Card Details</div>
         <div id="card-container" style="border-radius:6px;min-height:56px"></div>
         <div id="card-errors" style="color:#ff7b7b;font-size:0.85rem;margin-top:8px;display:none"></div>
-        <div style="color:var(--silver);font-size:0.78rem;margin-top:8px">Your card will be charged $40 today and automatically each month. Cancel anytime by contacting us.</div>
+        <div id="cardChargeNote" style="color:var(--silver);font-size:0.78rem;margin-top:8px">Your card will be charged $40 today and automatically each month. Cancel anytime by contacting us.</div>
       </div>
 
       <div class="btn-row">
@@ -479,13 +479,23 @@
     const isMonthlyFamily = selectedPlan === 'monthly-family';
     const isAnyMonthly = isMonthly || isMonthlyFamily;
     const totalLabel = isAnyMonthly ? 'Due Today' : 'Total Due Today';
-    const totalAmount = isMonthlyFamily ? '$60/mo' : isMonthly ? '$40/mo' : `$${finalPrice}`;
+    const baseMonthly = isMonthlyFamily ? 60 : 40;
+    let totalAmount;
+    if (isAnyMonthly && appliedPromo) {
+      totalAmount = `$${finalPrice.toFixed(2)} today`;
+    } else if (isMonthlyFamily) {
+      totalAmount = '$60/mo';
+    } else if (isMonthly) {
+      totalAmount = '$40/mo';
+    } else {
+      totalAmount = `$${finalPrice}`;
+    }
     html += `<div class="review-total"><span class="label">${totalLabel}</span><span class="amount">${totalAmount}</span></div>`;
     if (isMonthlyFamily) html += `<div style="font-size:0.8rem;color:#888;text-align:center;margin-top:4px;">Covers up to 4 family members · Access code provided by Pedro</div>`;
     document.getElementById('reviewBox').innerHTML = html;
 
     // Show/hide promo section and card capture based on plan
-    document.getElementById('promoSection').style.display = isAnyMonthly ? 'none' : 'block';
+    document.getElementById('promoSection').style.display = 'block';
     document.getElementById('monthlyCardSection').style.display = isAnyMonthly ? 'block' : 'none';
     document.getElementById('payBtn').textContent = isAnyMonthly ? 'Start Membership →' : 'Proceed to Payment →';
     if (isAnyMonthly) requestAnimationFrame(() => initSquareCard());
@@ -511,9 +521,12 @@
         appliedPromo = null;
       } else {
         msg.style.color = '#4caf6e';
-        const discLabel = data.discount_type === 'percent' ? `${data.discount_value}% off` : `$${data.discount_value} off`;
-        msg.textContent = `✓ ${discLabel} applied! You save $${data.discount.toFixed(2)}.`;
-        appliedPromo = { code: code.toUpperCase(), discount: data.discount, final_price: data.final_price };
+        let discLabel;
+        if (data.discount_type === 'free_months') discLabel = `${data.discount_value} month${data.discount_value == 1 ? '' : 's'} free`;
+        else if (data.discount_type === 'percent') discLabel = `${data.discount_value}% off`;
+        else discLabel = `$${data.discount_value} off`;
+        msg.textContent = `✓ ${discLabel} applied! You save $${data.discount.toFixed(2)} today.`;
+        appliedPromo = { code: code.toUpperCase(), discount: data.discount, final_price: data.final_price, free_months: data.free_months };
       }
     } catch(e) {
       msg.style.color = '#ff7b7b';
