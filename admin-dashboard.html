@@ -1707,7 +1707,7 @@ async function loadPromoCodes() {
       <th>Code</th><th>Discount</th><th>Applies To</th><th>Expires</th><th>Uses</th><th>Status</th><th></th>
     </tr></thead>
     <tbody>${promoCodes.map(p => {
-      const discLabel = p.discount_type === 'percent' ? `${p.discount_value}% off` : `$${parseFloat(p.discount_value).toFixed(2)} off`;
+      const discLabel = p.discount_type === 'percent' ? `${p.discount_value}% off` : p.discount_type === 'free_months' ? `${p.discount_value} month${p.discount_value == 1 ? '' : 's'} free` : `$${parseFloat(p.discount_value).toFixed(2)} off`;
       const applies = p.applies_to ? JSON.parse(p.applies_to).map(k => planLabel[k] ?? k).join(', ') : 'All plans';
       const expires = p.expires_at ? new Date(p.expires_at).toLocaleDateString() : '—';
       const uses = p.max_uses ? `${p.use_count}/${p.max_uses}` : p.use_count;
@@ -1758,6 +1758,27 @@ function openPromoModal(id) {
   document.getElementById('pMaxUses').value = p && p.max_uses ? p.max_uses : '';
   document.getElementById('pActive').checked = p ? !!p.active : true;
   document.getElementById('promoModal').classList.add('open');
+  updatePromoTypeUI();
+}
+
+function updatePromoTypeUI() {
+  const type = document.getElementById('pDiscountType').value;
+  const isFreeMonths = type === 'free_months';
+  const valueLabel = document.getElementById('pDiscountValueLabel');
+  const valuePlaceholder = document.getElementById('pDiscountValue');
+  const annualRow = document.getElementById('pAnnualPlans');
+  if (valueLabel) valueLabel.textContent = isFreeMonths ? 'Number of Months *' : 'Discount Value *';
+  if (valuePlaceholder) valuePlaceholder.placeholder = isFreeMonths ? 'e.g. 1' : 'e.g. 50';
+  if (annualRow) annualRow.style.display = isFreeMonths ? 'none' : '';
+  const noteRow = document.getElementById('pFreeMonthsNote');
+  if (noteRow) noteRow.style.display = isFreeMonths ? '' : 'none';
+  if (isFreeMonths) {
+    const valueInput = document.getElementById('pDiscountValue');
+    if (valueInput) { valueInput.step = '1'; valueInput.min = '1'; }
+  } else {
+    const valueInput = document.getElementById('pDiscountValue');
+    if (valueInput) { valueInput.step = '0.01'; valueInput.min = '0'; }
+  }
 }
 
 function closePromoModal() { document.getElementById('promoModal').classList.remove('open'); }
@@ -1851,13 +1872,14 @@ setupAddressAutocomplete('address-input', 'address-suggestions');
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
       <div style="grid-column:1/-1"><label>Code *</label><input id="pCode" placeholder="e.g. NITRO20" style="text-transform:uppercase"></div>
       <div><label>Discount Type</label>
-        <select id="pDiscountType" style="width:100%">
+        <select id="pDiscountType" style="width:100%" onchange="updatePromoTypeUI()">
           <option value="flat">Flat $ off</option>
           <option value="percent">Percent % off</option>
+          <option value="free_months">Free Months (monthly only)</option>
         </select>
       </div>
-      <div><label>Discount Value *</label><input id="pDiscountValue" type="number" min="0" step="0.01" placeholder="e.g. 50"></div>
-      <div style="grid-column:1/-1">
+      <div><label id="pDiscountValueLabel">Discount Value *</label><input id="pDiscountValue" type="number" min="0" step="0.01" placeholder="e.g. 50"></div>
+      <div style="grid-column:1/-1" id="pAnnualPlans">
         <label>Applies To (check all that apply)</label>
         <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap">
           <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem"><input type="checkbox" name="pApplies" value="individual"> Individual ($395)</label>
@@ -1865,6 +1887,11 @@ setupAddressAutocomplete('address-input', 'address-suggestions');
           <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem"><input type="checkbox" name="pApplies" value="family_3plus"> Family 3+ ($645)</label>
         </div>
         <div style="font-size:0.78rem;color:var(--silver);margin-top:6px">Leave all checked to apply to all plans</div>
+      </div>
+      <div style="grid-column:1/-1" id="pFreeMonthsNote" style="display:none">
+        <div style="font-size:0.82rem;color:var(--silver);background:rgba(61,101,204,0.1);border:1px solid rgba(61,101,204,0.3);border-radius:6px;padding:10px 14px">
+          Applies to monthly memberships only. The first N months of dues are waived — the member's subscription still starts on day 1.
+        </div>
       </div>
       <div><label>Expires (optional)</label><input id="pExpires" type="date"></div>
       <div><label>Max Uses (optional)</label><input id="pMaxUses" type="number" min="1" step="1" placeholder="Unlimited"></div>

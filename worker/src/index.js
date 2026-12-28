@@ -1199,8 +1199,12 @@ var src_default = {
         if (promo && !(promo.expires_at && new Date(promo.expires_at) < new Date()) && !(promo.max_uses && promo.use_count >= promo.max_uses)) {
           const applies = promo.applies_to ? JSON.parse(promo.applies_to) : null;
           if (!applies || applies.includes(plan)) {
+            const MONTHLY_RATES = { individual: 40, family_2: 40, family_3plus: 60 };
+            const monthlyRate = MONTHLY_RATES[plan] ?? 40;
             const discount = promo.discount_type === 'percent'
               ? Math.round(price * promo.discount_value / 100 * 100) / 100
+              : promo.discount_type === 'free_months'
+              ? Math.min(promo.discount_value * monthlyRate, price)
               : promo.discount_value;
             price = Math.max(0, price - discount);
             promoId = promo.id;
@@ -1932,11 +1936,15 @@ var src_default = {
       const applies = promo.applies_to ? JSON.parse(promo.applies_to) : null;
       if (applies && plan && !applies.includes(plan)) return err("This code doesn't apply to the selected plan", 400);
       const basePrice = plan ? (MEMBERSHIP_PRICES[plan] ?? 0) : 0;
+      const MONTHLY_RATES = { individual: 40, family_2: 40, family_3plus: 60 };
+      const monthlyRate = MONTHLY_RATES[plan] ?? 40;
       const discount = promo.discount_type === 'percent'
         ? Math.round(basePrice * promo.discount_value / 100 * 100) / 100
+        : promo.discount_type === 'free_months'
+        ? Math.min(promo.discount_value * monthlyRate, basePrice)
         : promo.discount_value;
       const finalPrice = Math.max(0, basePrice - discount);
-      return json({ valid: true, discount_type: promo.discount_type, discount_value: promo.discount_value, discount, final_price: finalPrice });
+      return json({ valid: true, discount_type: promo.discount_type, discount_value: promo.discount_value, discount, final_price: finalPrice, free_months: promo.discount_type === 'free_months' ? promo.discount_value : null });
     }
 
     // ── Marketplace (public) ────────────────────────────────────────────────
@@ -2107,7 +2115,7 @@ var src_default = {
     if (method === "POST" && path === "/promo-codes") {
       const b = await request.json();
       if (!b.code || !b.discount_type || b.discount_value == null) return err("code, discount_type, and discount_value required");
-      if (!["flat", "percent"].includes(b.discount_type)) return err("discount_type must be flat or percent");
+      if (!["flat", "percent", "free_months"].includes(b.discount_type)) return err("discount_type must be flat, percent, or free_months");
       const id = uuid();
       await env.DB.prepare(`
         INSERT INTO promo_codes (id,code,discount_type,discount_value,applies_to,expires_at,max_uses,use_count,active)
