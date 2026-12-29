@@ -575,6 +575,11 @@
   }
 
   async function submitSignup() {
+    // Auto-apply promo if user typed a code but didn't click Apply
+    const promoInput = document.getElementById('promoCodeInput');
+    if (promoInput && promoInput.value.trim() && !appliedPromo) {
+      await applyPromoCode();
+    }
     const first = document.getElementById('p-first').value.trim();
     const last = document.getElementById('p-last').value.trim();
     const email = document.getElementById('p-email').value.trim();

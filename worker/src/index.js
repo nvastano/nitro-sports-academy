@@ -1199,7 +1199,7 @@ var src_default = {
         if (promo && !(promo.expires_at && new Date(promo.expires_at) < new Date()) && !(promo.max_uses && promo.use_count >= promo.max_uses)) {
           const applies = promo.applies_to ? JSON.parse(promo.applies_to) : null;
           if (!applies || applies.includes(plan)) {
-            const MONTHLY_RATES = { individual: 40, family_2: 40, family_3plus: 60 };
+            const MONTHLY_RATES = { individual: 40, monthly: 40, family_2: 40, family_3plus: 60, 'monthly-family': 60 };
             const monthlyRate = MONTHLY_RATES[plan] ?? 40;
             const discount = promo.discount_type === 'percent'
               ? Math.round(price * promo.discount_value / 100 * 100) / 100
@@ -1936,7 +1936,7 @@ var src_default = {
       const applies = promo.applies_to ? JSON.parse(promo.applies_to) : null;
       if (applies && plan && !applies.includes(plan)) return err("This code doesn't apply to the selected plan", 400);
       const basePrice = plan ? (MEMBERSHIP_PRICES[plan] ?? 0) : 0;
-      const MONTHLY_RATES = { individual: 40, family_2: 40, family_3plus: 60 };
+      const MONTHLY_RATES = { individual: 40, monthly: 40, family_2: 40, family_3plus: 60, 'monthly-family': 60 };
       const monthlyRate = MONTHLY_RATES[plan] ?? 40;
       const discount = promo.discount_type === 'percent'
         ? Math.round(basePrice * promo.discount_value / 100 * 100) / 100
