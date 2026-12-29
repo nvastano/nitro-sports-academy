@@ -2998,6 +2998,32 @@ var src_default = {
       await env.DB.prepare("DELETE FROM bookings WHERE id=?").bind(bid).run();
       return json({ ok: true });
     }
+    // GET /pending-lessons — list pending lessons (admin)
+    if (method === "GET" && path === "/pending-lessons") {
+      const { results } = await env.DB.prepare(
+        "SELECT * FROM pending_lessons ORDER BY start_time DESC LIMIT 50"
+      ).all();
+      return json(results);
+    }
+
+    // POST /pending-lessons/:id/send-sms — manually trigger confirmation SMS (admin)
+    const plSmsMatch = path.match(/^\/pending-lessons\/([^/]+)\/send-sms$/);
+    if (plSmsMatch && method === "POST") {
+      if (!isAuthenticated(request)) return err("Unauthorized", 401);
+      const lesson = await env.DB.prepare("SELECT * FROM pending_lessons WHERE id=?").bind(plSmsMatch[1]).first();
+      if (!lesson) return err("Lesson not found", 404);
+      if (lesson.sms_sent) return err("SMS already sent for this lesson", 409);
+      const pedroNum = "+16158708077";
+      const timeStr = lesson.start_time
+        ? new Date(lesson.start_time).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })
+        : "today";
+      await sendSMS(env, pedroNum,
+        `Did your ${timeStr} lesson with ${lesson.client_name} happen? Reply YES to deduct from their package or NO to skip.`
+      );
+      await env.DB.prepare("UPDATE pending_lessons SET sms_sent=1 WHERE id=?").bind(lesson.id).run();
+      return json({ ok: true, message: `SMS sent to Pedro for ${lesson.client_name} at ${timeStr}` });
+    }
+
     return err("Not found", 404);
   }
 };
