@@ -3041,6 +3041,71 @@ var src_default = {
       return json({ ok: true, message: `SMS sent to Pedro for ${lesson.client_name} at ${timeStr}` });
     }
 
+    // POST /pitching-clinic/register — public registration for pitching clinic
+    if (method === "POST" && path === "/pitching-clinic/register") {
+      let body;
+      try { body = await request.json(); } catch { return err("Invalid JSON"); }
+      const { player_name, player_age, skill_level, current_team, heard_about,
+              parent_name, phone, email, payment_method } = body;
+      if (!player_name || !parent_name || !email) return err("player_name, parent_name, and email are required");
+
+      const id = crypto.randomUUID();
+      const now = new Date().toISOString();
+      await env.DB.prepare(
+        `INSERT INTO clinic_registrations (id, player_name, player_age, skill_level, current_team, heard_about, parent_name, phone, email, payment_method, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(id, player_name, player_age ?? "", skill_level ?? "", current_team ?? "", heard_about ?? "", parent_name, phone ?? "", email, payment_method ?? "", now).run();
+
+      // Email notification
+      const emailHtml = `
+<div style="font-family:sans-serif;max-width:600px;margin:0 auto;background:#0f172a;color:#e2e8f0;padding:24px;border-radius:8px">
+  <h2 style="color:#3b82f6;margin-top:0">New Pitching Clinic Registration</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:14px">
+    <tr><td style="padding:6px 0;color:#94a3b8;width:160px">Player Name</td><td>${player_name}</td></tr>
+    <tr><td style="padding:6px 0;color:#94a3b8">Player Age</td><td>${player_age ?? "—"}</td></tr>
+    <tr><td style="padding:6px 0;color:#94a3b8">Skill Level</td><td>${skill_level ?? "—"}</td></tr>
+    <tr><td style="padding:6px 0;color:#94a3b8">Current Team</td><td>${current_team ?? "—"}</td></tr>
+    <tr><td style="padding:6px 0;color:#94a3b8">Heard About</td><td>${heard_about ?? "—"}</td></tr>
+    <tr><td style="padding:6px 0;color:#94a3b8">Parent / Guardian</td><td>${parent_name}</td></tr>
+    <tr><td style="padding:6px 0;color:#94a3b8">Phone</td><td>${phone ?? "—"}</td></tr>
+    <tr><td style="padding:6px 0;color:#94a3b8">Email</td><td>${email}</td></tr>
+    <tr><td style="padding:6px 0;color:#94a3b8">Payment Method</td><td>${payment_method ?? "—"}</td></tr>
+    <tr><td style="padding:6px 0;color:#94a3b8">Registered At</td><td>${now}</td></tr>
+  </table>
+  <p style="color:#475569;font-size:12px;margin-top:24px">Jan 23, 2027 · 10am–12pm · Nitro Sports Academy</p>
+</div>`;
+
+      await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: "Nitro CRM <noreply@nitrosportsacademy.com>",
+          to: ["coach.pedro.tn@gmail.com", "nicholas.vastano@gmail.com"],
+          subject: `🏟 New Clinic Reg: ${player_name} (${parent_name})`,
+          html: emailHtml,
+        }),
+      }).catch(() => {});
+
+      // Forward to Google Apps Script webhook if configured
+      if (env.CLINIC_SHEET_WEBHOOK) {
+        const row = { id, player_name, player_age, skill_level, current_team, heard_about, parent_name, phone, email, payment_method, registered_at: now };
+        await fetch(env.CLINIC_SHEET_WEBHOOK, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(row),
+        }).catch(() => {});
+      }
+
+      return json({ ok: true, id });
+    }
+
+    // GET /pitching-clinic/registrations — admin list
+    if (method === "GET" && path === "/pitching-clinic/registrations") {
+      if (!isAuthenticated(request)) return err("Unauthorized", 401);
+      const rows = await env.DB.prepare("SELECT * FROM clinic_registrations ORDER BY created_at DESC").all();
+      return json(rows.results ?? []);
+    }
+
     return err("Not found", 404);
   }
 };
