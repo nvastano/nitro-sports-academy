@@ -2099,6 +2099,70 @@ var src_default = {
       return json(results);
     }
 
+    // POST /pitching-clinic/checkout — public endpoint (no auth required)
+    if (method === "POST" && path === "/pitching-clinic/checkout") {
+      let body;
+      try { body = await request.json(); } catch { return err("Invalid JSON"); }
+      const { player_name, player_age, skill_level, current_team, heard_about,
+              parent_name, phone, email } = body;
+      if (!player_name || !parent_name || !email) return err("player_name, parent_name, and email are required");
+
+      const id = crypto.randomUUID();
+      const now = new Date().toISOString();
+
+      const prePopulated = { buyer_email: email };
+      if (phone) {
+        const cleaned = phone.replace(/\D/g, "");
+        if (cleaned.length === 10) prePopulated.buyer_phone_number = `+1${cleaned}`;
+        else if (cleaned.length === 11) prePopulated.buyer_phone_number = `+${cleaned}`;
+      }
+
+      const sqRes = await fetch(`${squareBase(env)}/v2/online-checkout/payment-links`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${squareToken(env)}`,
+          "Content-Type": "application/json",
+          "Square-Version": "2024-01-18"
+        },
+        body: JSON.stringify({
+          idempotency_key: id,
+          quick_pay: {
+            name: `Pitching Clinic — ${player_name} (Jan 23, 2027)`,
+            price_money: { amount: 10000, currency: "USD" },
+            location_id: squareLocationId(env)
+          },
+          checkout_options: {
+            redirect_url: `https://nitrosportsacademy.com/pitching-clinic.html?payment=success&reg=${id}`
+          },
+          pre_populated_data: prePopulated
+        })
+      });
+      if (!sqRes.ok) {
+        const sqErr = await sqRes.text();
+        console.error("Square checkout error:", sqErr);
+        return err(`Payment setup failed: ${sqRes.status}`, 500);
+      }
+      const sqData = await sqRes.json();
+      const checkoutUrl = sqData.payment_link.url;
+      const orderId = sqData.payment_link.order_id;
+
+      await env.DB.prepare(
+        `INSERT INTO clinic_registrations (id, player_name, player_age, skill_level, current_team, heard_about, parent_name, phone, email, payment_status, square_order_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`
+      ).bind(id, player_name, player_age ?? "", skill_level ?? "", current_team ?? "", heard_about ?? "", parent_name, phone ?? "", email, orderId, now).run();
+
+      if (env.CLINIC_SHEET_WEBHOOK) {
+        const row = { id, player_name, player_age, skill_level, current_team, heard_about, parent_name, phone, email, payment_status: "pending", registered_at: now };
+        await fetch(env.CLINIC_SHEET_WEBHOOK, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(row),
+        }).catch(() => {});
+      }
+
+      return json({ ok: true, id, checkout_url: checkoutUrl });
+    }
+
     // ── Promo Codes (admin-only) ────────────────────────────────────────────
     // Note: validate endpoint is public (above); CRUD is admin-only (below auth gate)
 
