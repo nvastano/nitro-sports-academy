@@ -1430,14 +1430,20 @@ var src_default = {
             "SELECT * FROM bookings WHERE square_order_id=? AND status='pending_payment'"
           ).bind(payment.order_id).first();
           if (booking) {
+            // Mark confirmed immediately to prevent duplicate emails from concurrent webhook events
+            const updated = await env.DB.prepare(
+              `UPDATE bookings SET status='confirmed', payment_status='paid' WHERE id=? AND status='pending_payment'`
+            ).bind(booking.id).run();
+            if (!updated.meta?.changes) return json({ ok: true, skipped: "already processed" });
+
             let gcalEventId = null;
             try {
               const token = await getGCalToken(env);
               const calId = GCAL_CALENDARS[booking.cage_assigned];
               const evt = await createScheduleCalendarEvent(token, calId, booking);
               gcalEventId = evt.id;
+              await env.DB.prepare(`UPDATE bookings SET gcal_event_id=? WHERE id=?`).bind(gcalEventId, booking.id).run();
             } catch(e) { console.error("GCal create error:", e.message); }
-            await env.DB.prepare(`UPDATE bookings SET status='confirmed', payment_status='paid', gcal_event_id=? WHERE id=?`).bind(gcalEventId, booking.id).run();
             if (booking.player_email) {
               try { await sendAutoConfirmedEmail({ ...booking, cage: booking.cage_assigned }, booking.id, env); } catch(e) { console.error("Player confirmation email error:", e.message); }
             }
