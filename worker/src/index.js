@@ -1639,6 +1639,23 @@ var src_default = {
     }
 
     // ── Lesson Packages ──────────────────────────────────────────────────────
+    // GET /lesson-packages/upcoming — public, upcoming/recent pending_lessons by email
+    if (method === "GET" && path === "/lesson-packages/upcoming") {
+      const email = url.searchParams.get("email");
+      if (!email) return err("email required");
+      // Return pending lessons from the last 7 days through 60 days future, not yet confirmed/skipped
+      const { results } = await env.DB.prepare(
+        `SELECT id, client_name, event_type, start_time, end_time, status
+         FROM pending_lessons
+         WHERE lower(client_email)=lower(?)
+           AND start_time >= datetime('now', '-7 days')
+           AND start_time <= datetime('now', '+60 days')
+           AND status != 'skipped'
+         ORDER BY start_time ASC`
+      ).bind(email.trim()).all();
+      return json(results ?? []);
+    }
+
     // GET /lesson-packages/by-email — public, client self-lookup with session history
     if (method === "GET" && path === "/lesson-packages/by-email") {
       const email = url.searchParams.get("email");
