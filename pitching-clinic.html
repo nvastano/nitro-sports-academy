@@ -97,44 +97,98 @@
     .event-item .label { color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; display: block; }
     .event-item .value { color: #f1f5f9; font-weight: 600; }
 
-    /* ── Coaches Section ── */
-    .coaches {
+    /* ── Coach Feature ── */
+    .coach-feature {
       max-width: 760px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 540px) { .coaches { grid-template-columns: 1fr; } }
-    .coach-card {
+      margin: 0 auto 32px;
       background: rgba(30,41,59,.5);
-      border: 1px solid rgba(255,255,255,.07);
-      border-radius: 14px;
-      padding: 20px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 20px;
+      padding: 28px 32px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 28px;
     }
-    .coach-avatar {
-      width: 52px;
-      height: 52px;
+    @media (max-width: 600px) {
+      .coach-feature { flex-direction: column; text-align: center; padding: 24px 20px; gap: 20px; }
+    }
+    .coach-photo {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top;
+      flex-shrink: 0;
+      border: 3px solid rgba(59,130,246,.4);
+    }
+    .coach-photo-placeholder {
+      width: 120px;
+      height: 120px;
       border-radius: 50%;
       background: linear-gradient(135deg, #1d4ed8, #3b82f6);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 40px;
+      font-weight: 800;
+      color: #fff;
       flex-shrink: 0;
+      border: 3px solid rgba(59,130,246,.4);
+    }
+    .coach-info {}
+    .coach-badge {
+      display: inline-block;
+      background: rgba(59,130,246,.15);
+      border: 1px solid rgba(59,130,246,.3);
+      border-radius: 100px;
+      padding: 3px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #60a5fa;
+      margin-bottom: 8px;
+    }
+    .coach-name-big {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .coach-role-desc {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+    .coach-pedro-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,.07);
+    }
+    @media (max-width: 600px) { .coach-pedro-row { justify-content: center; } }
+    .pedro-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
       font-weight: 700;
       color: #fff;
+      flex-shrink: 0;
     }
-    .coach-name { font-size: 15px; font-weight: 700; color: #f1f5f9; }
-    .coach-role { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .pedro-label { font-size: 13px; color: #cbd5e1; }
+    .pedro-label strong { color: #fff; }
 
     /* ── Topics ── */
     .topics-section {
       max-width: 760px;
-      margin: 48px auto 0;
+      margin: 0 auto 32px;
       padding: 0 24px;
     }
     .section-label {
@@ -143,7 +197,7 @@
       letter-spacing: .1em;
       color: #3b82f6;
       font-weight: 600;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .topics-grid {
       display: grid;
@@ -159,18 +213,14 @@
       align-items: flex-start;
       gap: 12px;
     }
-    .topic-icon {
-      font-size: 22px;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
+    .topic-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
     .topic-title { font-size: 14px; font-weight: 600; color: #f1f5f9; }
     .topic-desc { font-size: 12px; color: #64748b; margin-top: 4px; }
 
-    /* ── Urgency Banner ── */
+    /* ── Urgency ── */
     .urgency {
       max-width: 760px;
-      margin: 32px auto 0;
+      margin: 0 auto 40px;
       padding: 0 24px;
     }
     .urgency-inner {
@@ -189,7 +239,7 @@
     /* ── Form ── */
     .form-section {
       max-width: 680px;
-      margin: 48px auto 80px;
+      margin: 0 auto 80px;
       padding: 0 24px;
     }
     .form-card {
@@ -216,7 +266,7 @@
       margin-bottom: 6px;
     }
     label .req { color: #3b82f6; margin-left: 2px; }
-    input, select, textarea {
+    input, select {
       width: 100%;
       background: rgba(30,41,59,.8);
       border: 1px solid rgba(255,255,255,.1);
@@ -228,8 +278,8 @@
       outline: none;
       transition: border-color .15s;
     }
-    input:focus, select:focus, textarea:focus { border-color: #3b82f6; }
-    input::placeholder, textarea::placeholder { color: #475569; }
+    input:focus, select:focus { border-color: #3b82f6; }
+    input::placeholder { color: #475569; }
     select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2364748b' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
     select option { background: #1e293b; }
 
@@ -247,36 +297,6 @@
       margin-bottom: 16px;
     }
 
-    .payment-options {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 400px) { .payment-options { grid-template-columns: 1fr; } }
-    .payment-option { display: none; }
-    .payment-label {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 2px solid rgba(255,255,255,.1);
-      border-radius: 12px;
-      padding: 14px 10px;
-      cursor: pointer;
-      transition: border-color .15s, background .15s;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-      color: #94a3b8;
-    }
-    .payment-label .pay-icon { font-size: 22px; }
-    .payment-option:checked + .payment-label {
-      border-color: #3b82f6;
-      background: rgba(59,130,246,.12);
-      color: #60a5fa;
-    }
-
     .price-note {
       background: rgba(59,130,246,.08);
       border: 1px solid rgba(59,130,246,.2);
@@ -284,7 +304,7 @@
       padding: 14px 16px;
       font-size: 14px;
       color: #93c5fd;
-      margin-top: 20px;
+      margin-bottom: 20px;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -293,7 +313,6 @@
 
     .submit-btn {
       width: 100%;
-      margin-top: 24px;
       background: #3b82f6;
       color: #fff;
       border: none;
@@ -312,29 +331,47 @@
     .submit-btn:hover { background: #2563eb; }
     .submit-btn:active { transform: scale(.98); }
     .submit-btn:disabled { background: #1e3a5f; color: #475569; cursor: not-allowed; }
+    .square-lock {
+      font-size: 12px;
+      color: #475569;
+      text-align: center;
+      margin-top: 10px;
+    }
 
-    #form-status {
-      margin-top: 16px;
+    #form-error {
+      margin-bottom: 16px;
       border-radius: 10px;
       padding: 14px 16px;
       font-size: 14px;
       font-weight: 500;
-      display: none;
-    }
-    #form-status.success {
-      background: rgba(34,197,94,.12);
-      border: 1px solid rgba(34,197,94,.3);
-      color: #86efac;
-      display: block;
-    }
-    #form-status.error {
       background: rgba(239,68,68,.12);
       border: 1px solid rgba(239,68,68,.3);
       color: #fca5a5;
-      display: block;
+      display: none;
     }
 
-    /* ── Footer ── */
+    /* ── Success overlay ── */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 48px 24px;
+    }
+    .success-screen.visible { display: block; }
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      background: rgba(34,197,94,.15);
+      border: 2px solid rgba(34,197,94,.4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 20px;
+    }
+    .success-screen h2 { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .success-screen p { font-size: 15px; color: #94a3b8; max-width: 440px; margin: 0 auto; }
+
     footer {
       text-align: center;
       padding: 24px;
@@ -384,19 +421,20 @@
     </div>
   </div>
 
-  <div class="coaches">
-    <div class="coach-card">
-      <div class="coach-avatar">MS</div>
-      <div>
-        <div class="coach-name">Coach Matt Spann</div>
-        <div class="coach-role">Former Professional Pitcher</div>
-      </div>
-    </div>
-    <div class="coach-card">
-      <div class="coach-avatar">PH</div>
-      <div>
-        <div class="coach-name">Coach Pedro Hernandez</div>
-        <div class="coach-role">Nitro Sports Academy</div>
+  <!-- Coach Feature Card -->
+  <div class="coach-feature">
+    <!-- Matt's photo: drop an image file named matt-spann.jpg into the root of the site,
+         or replace the src below with any URL to his photo -->
+    <img id="matt-photo" class="coach-photo" src="matt-spann.jpg" alt="Coach Matt Spann"
+         onerror="this.style.display='none';document.getElementById('matt-initials').style.display='flex'">
+    <div id="matt-initials" class="coach-photo-placeholder" style="display:none">MS</div>
+    <div class="coach-info">
+      <div class="coach-badge">Featured Coach</div>
+      <div class="coach-name-big">Coach Matt Spann</div>
+      <div class="coach-role-desc">Former professional baseball player · Specializing in pitcher development, mental preparation, and in-game situational pitching</div>
+      <div class="coach-pedro-row">
+        <div class="pedro-avatar">PH</div>
+        <div class="pedro-label">Hosted by <strong>Coach Pedro Hernandez</strong> · Nitro Sports Academy</div>
       </div>
     </div>
   </div>
@@ -424,7 +462,7 @@
       <div class="topic-icon">⚡</div>
       <div>
         <div class="topic-title">In-Game Pressure</div>
-        <div class="topic-desc">Managing high-pressure situations, runners on base</div>
+        <div class="topic-desc">Managing high-pressure situations and runners on base</div>
       </div>
     </div>
   </div>
@@ -440,9 +478,19 @@
 
 <!-- Registration Form -->
 <section class="form-section">
-  <div class="form-card">
+
+  <!-- Success Screen (shown after payment redirect back) -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">✓</div>
+    <h2>You're Registered!</h2>
+    <p>Your spot is confirmed for January 23rd. Coach Pedro will follow up with more details soon. See you on the mound!</p>
+  </div>
+
+  <div class="form-card" id="form-card">
     <div class="form-title">Register Your Pitcher</div>
-    <div class="form-subtitle">Fill out the form below and we'll confirm your spot.</div>
+    <div class="form-subtitle">Fill out the form below — you'll be taken to a secure Square checkout to complete your $100 payment.</div>
+
+    <div id="form-error"></div>
 
     <form id="reg-form" novalidate>
       <div class="form-section-label">Player Info</div>
@@ -453,7 +501,7 @@
           <input type="text" name="player_name" placeholder="First Last" required>
         </div>
         <div class="field">
-          <label>Player Age <span class="req">*</span></label>
+          <label>Player Age</label>
           <input type="text" name="player_age" placeholder="e.g. 12">
         </div>
       </div>
@@ -489,7 +537,7 @@
           <input type="text" name="parent_name" placeholder="First Last" required>
         </div>
         <div class="field">
-          <label>Phone <span class="req">*</span></label>
+          <label>Phone</label>
           <input type="tel" name="phone" placeholder="(615) 000-0000">
         </div>
       </div>
@@ -500,41 +548,20 @@
       </div>
 
       <hr class="form-divider">
-      <div class="form-section-label">Payment</div>
-
-      <div class="payment-options">
-        <div>
-          <input type="radio" name="payment_method" id="pay-venmo" value="Venmo" class="payment-option">
-          <label for="pay-venmo" class="payment-label">
-            <span class="pay-icon">💙</span>Venmo
-          </label>
-        </div>
-        <div>
-          <input type="radio" name="payment_method" id="pay-cash" value="Cash" class="payment-option">
-          <label for="pay-cash" class="payment-label">
-            <span class="pay-icon">💵</span>Cash
-          </label>
-        </div>
-        <div>
-          <input type="radio" name="payment_method" id="pay-check" value="Mail a Check" class="payment-option">
-          <label for="pay-check" class="payment-label">
-            <span class="pay-icon">✉️</span>Mail a Check
-          </label>
-        </div>
-      </div>
 
       <div class="price-note">
-        <span>💰</span>
-        <span><strong>$100</strong> per player · Your spot is reserved upon receipt of payment</span>
+        <span>💳</span>
+        <span><strong>$100</strong> per player · Secure checkout powered by Square</span>
       </div>
 
       <button type="submit" class="submit-btn" id="submit-btn">
-        <span>Register My Pitcher</span>
+        <span>Continue to Payment</span>
         <span>→</span>
       </button>
-      <div id="form-status"></div>
+      <div class="square-lock">🔒 Payments processed securely by Square</div>
     </form>
   </div>
+
 </section>
 
 <footer>
@@ -545,59 +572,59 @@
 <script>
   const API = 'https://nitro-crm.nicholas-vastano.workers.dev';
 
+  // Show success screen if returning from Square payment
+  const params = new URLSearchParams(location.search);
+  if (params.get('payment') === 'success') {
+    document.getElementById('form-card').style.display = 'none';
+    document.getElementById('success-screen').classList.add('visible');
+  }
+
   document.getElementById('reg-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
     const btn = document.getElementById('submit-btn');
-    const status = document.getElementById('form-status');
+    const errorEl = document.getElementById('form-error');
 
-    // Basic validation
     const playerName = form.player_name.value.trim();
     const parentName = form.parent_name.value.trim();
     const email = form.email.value.trim();
+
     if (!playerName || !parentName || !email) {
-      status.className = 'error';
-      status.textContent = 'Please fill in Player Name, Parent Name, and Email.';
+      errorEl.textContent = 'Please fill in Player Name, Parent Name, and Email.';
+      errorEl.style.display = 'block';
       return;
     }
+    errorEl.style.display = 'none';
 
     btn.disabled = true;
-    btn.innerHTML = '<span>Submitting…</span>';
-    status.className = '';
-    status.style.display = 'none';
-
-    const payload = {
-      player_name: playerName,
-      player_age: form.player_age.value.trim(),
-      skill_level: form.skill_level.value,
-      current_team: form.current_team.value.trim(),
-      heard_about: form.heard_about.value.trim(),
-      parent_name: parentName,
-      phone: form.phone.value.trim(),
-      email,
-      payment_method: form.payment_method.value,
-    };
+    btn.innerHTML = '<span>Setting up checkout…</span>';
 
     try {
-      const res = await fetch(`${API}/pitching-clinic/register`, {
+      const res = await fetch(`${API}/pitching-clinic/checkout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          player_name: playerName,
+          player_age: form.player_age.value.trim(),
+          skill_level: form.skill_level.value,
+          current_team: form.current_team.value.trim(),
+          heard_about: form.heard_about.value.trim(),
+          parent_name: parentName,
+          phone: form.phone.value.trim(),
+          email,
+        }),
       });
       const data = await res.json();
-      if (res.ok && data.ok) {
-        status.className = 'success';
-        status.textContent = `✓ You're registered, ${playerName}! We'll be in touch. See you January 23rd.`;
-        form.reset();
-        btn.innerHTML = '<span>Registered!</span> <span>✓</span>';
+      if (res.ok && data.checkout_url) {
+        window.location.href = data.checkout_url;
       } else {
         throw new Error(data.error || 'Something went wrong');
       }
     } catch (err) {
-      status.className = 'error';
-      status.textContent = `Error: ${err.message}. Please try again or contact us directly.`;
+      errorEl.textContent = `Error: ${err.message}. Please try again.`;
+      errorEl.style.display = 'block';
       btn.disabled = false;
-      btn.innerHTML = '<span>Register My Pitcher</span> <span>→</span>';
+      btn.innerHTML = '<span>Continue to Payment</span> <span>→</span>';
     }
   });
 </script>
