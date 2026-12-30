@@ -3027,7 +3027,177 @@ var src_default = {
     return err("Not found", 404);
   }
 };
+async function sendRenewalReport(env) {
+  // Get yesterday's date in CT (UTC-6 standard, UTC-5 daylight)
+  const now = new Date();
+  const ctOffset = -6 * 60; // Use CST; close enough for daily reports
+  const ctNow = new Date(now.getTime() + (ctOffset - now.getTimezoneOffset()) * 60000);
+  const yesterday = new Date(ctNow);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const ymd = yesterday.toISOString().slice(0, 10);
+
+  // Get memberships with renewal_date = yesterday
+  const expected = await env.DB.prepare(
+    `SELECT c.name, c.email, m.plan, m.amount, m.square_customer_id, m.square_subscription_id
+     FROM memberships m JOIN clients c ON c.id = m.client_id
+     WHERE m.renewal_date = ? AND m.status = 'active'`
+  ).bind(ymd).all();
+
+  if (!expected.results?.length && true) {
+    // Still send the report even if 0 expected, so they know it ran
+  }
+
+  // Query Square for payments from yesterday
+  const startAt = `${ymd}T00:00:00.000Z`;
+  const endAt = `${ymd}T23:59:59.999Z`;
+  let squarePayments = [];
+  try {
+    const sqRes = await fetch(
+      `${squareBase(env)}/v2/payments?begin_time=${startAt}&end_time=${endAt}&limit=200&sort_order=ASC`,
+      { headers: { "Authorization": `Bearer ${squareToken(env)}`, "Square-Version": "2024-01-18" } }
+    );
+    const sqData = await sqRes.json();
+    squarePayments = sqData.payments ?? [];
+  } catch (e) {}
+
+  // Build lookup: Square customer_id -> payments
+  const squareByCustomer = {};
+  for (const p of squarePayments) {
+    if (!p.customer_id) continue;
+    if (!squareByCustomer[p.customer_id]) squareByCustomer[p.customer_id] = [];
+    squareByCustomer[p.customer_id].push(p);
+  }
+
+  // Match expected renewals to actual Square charges
+  const matched = [];
+  const missed = [];
+  const squareCoveredIds = new Set();
+
+  for (const m of (expected.results ?? [])) {
+    const payments = squareByCustomer[m.square_customer_id] ?? [];
+    // Find a completed payment matching roughly the expected amount
+    const hit = payments.find(p =>
+      p.status === "COMPLETED" &&
+      Math.abs((p.amount_money?.amount ?? 0) / 100 - (m.amount ?? 0)) < 1
+    );
+    if (hit) {
+      matched.push({ member: m, payment: hit });
+      squareCoveredIds.add(hit.id);
+    } else {
+      missed.push(m);
+    }
+  }
+
+  // Square payments from yesterday not tied to any expected renewal
+  const unexpected = squarePayments.filter(
+    p => p.status === "COMPLETED" && !squareCoveredIds.has(p.id)
+  );
+
+  // Build email HTML
+  const fmt$ = cents => `$${(cents / 100).toFixed(2)}`;
+  const matchedRows = matched.map(({ member, payment }) =>
+    `<tr style="color:#22c55e">
+      <td>${member.name}</td>
+      <td>${member.plan}</td>
+      <td>$${(member.amount ?? 0).toFixed(2)}</td>
+      <td>${fmt$(payment.amount_money?.amount ?? 0)}</td>
+      <td>✓ Charged</td>
+    </tr>`
+  ).join("");
+
+  const missedRows = missed.map(m =>
+    `<tr style="color:#ef4444">
+      <td>${m.name}</td>
+      <td>${m.plan}</td>
+      <td>$${(m.amount ?? 0).toFixed(2)}</td>
+      <td>—</td>
+      <td>✗ Not found</td>
+    </tr>`
+  ).join("");
+
+  const unexpectedRows = unexpected.map(p =>
+    `<tr style="color:#f59e0b">
+      <td colspan="2">${p.note ?? p.id}</td>
+      <td>—</td>
+      <td>${fmt$(p.amount_money?.amount ?? 0)}</td>
+      <td>⚠ Unexpected</td>
+    </tr>`
+  ).join("");
+
+  const totalExpected = (expected.results ?? []).reduce((s, m) => s + (m.amount ?? 0), 0);
+  const totalCollected = matched.reduce((s, { payment }) => s + (payment.amount_money?.amount ?? 0) / 100, 0);
+
+  const html = `
+<div style="font-family:sans-serif;max-width:700px;margin:0 auto;background:#0f172a;color:#e2e8f0;padding:24px;border-radius:12px">
+  <h2 style="color:#38bdf8;margin-top:0">Nitro Sports Academy — Renewal Report</h2>
+  <p style="color:#94a3b8">${ymd}</p>
+
+  <div style="display:flex;gap:16px;margin-bottom:24px">
+    <div style="background:#1e293b;border-radius:8px;padding:16px;flex:1;text-align:center">
+      <div style="font-size:28px;font-weight:700;color:#22c55e">${matched.length}</div>
+      <div style="color:#94a3b8;font-size:13px">Charged Successfully</div>
+    </div>
+    <div style="background:#1e293b;border-radius:8px;padding:16px;flex:1;text-align:center">
+      <div style="font-size:28px;font-weight:700;color:#ef4444">${missed.length}</div>
+      <div style="color:#94a3b8;font-size:13px">Not Found in Square</div>
+    </div>
+    <div style="background:#1e293b;border-radius:8px;padding:16px;flex:1;text-align:center">
+      <div style="font-size:28px;font-weight:700;color:#38bdf8">$${totalCollected.toFixed(2)}</div>
+      <div style="color:#94a3b8;font-size:13px">Collected (Expected $${totalExpected.toFixed(2)})</div>
+    </div>
+  </div>
+
+  ${(matched.length + missed.length) > 0 ? `
+  <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px">
+    <thead>
+      <tr style="color:#94a3b8;border-bottom:1px solid #334155">
+        <th style="text-align:left;padding:8px 4px">Member</th>
+        <th style="text-align:left;padding:8px 4px">Plan</th>
+        <th style="text-align:left;padding:8px 4px">Expected</th>
+        <th style="text-align:left;padding:8px 4px">Actual</th>
+        <th style="text-align:left;padding:8px 4px">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${matchedRows}
+      ${missedRows}
+    </tbody>
+  </table>` : `<p style="color:#94a3b8">No renewals were expected for ${ymd}.</p>`}
+
+  ${unexpected.length > 0 ? `
+  <h3 style="color:#f59e0b;font-size:14px">Unexpected Square Charges (${ymd})</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:14px">
+    <tbody>${unexpectedRows}</tbody>
+  </table>` : ""}
+
+  <p style="color:#475569;font-size:12px;margin-top:24px">Nitro CRM · Auto-generated daily at 8am CT</p>
+</div>`;
+
+  const subject = missed.length > 0
+    ? `⚠ Renewal Report ${ymd} — ${missed.length} missed charge(s)`
+    : `✓ Renewal Report ${ymd} — All ${matched.length} charges processed`;
+
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: "Nitro CRM <noreply@nitrosportsacademy.com>",
+      to: ["nicholas.vastano@gmail.com"],
+      bcc: ["coach.pedro.tn@gmail.com"],
+      subject,
+      html,
+    }),
+  });
+}
+__name(sendRenewalReport, "sendRenewalReport");
+
 async function scheduled(event, env, ctx) {
+  // Daily renewal reconciliation report at 8am CT (1pm UTC)
+  if (event.cron === "0 13 * * *") {
+    await sendRenewalReport(env);
+    return;
+  }
+
   const pedroNumber = "+16158708077";
   const nowMs = Date.now();
   // Find lessons that ended in the last 15 minutes and haven't been SMSed yet
