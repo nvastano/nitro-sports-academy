@@ -2161,7 +2161,7 @@ var src_default = {
     <table width="100%" cellpadding="0" cellspacing="0" style="background:#1e2f47;border-radius:12px;margin-top:16px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0 0 8px;color:#94a3b8;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;">What to Bring</p>
-        <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.8;">⚾ Baseball cleats or turf shoes<br>🧤 Glove &amp; hat<br>💧 Water bottle</p>
+        <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.8;">👟 Turf shoes or tennis shoes<br>🧤 Glove &amp; hat<br>💧 Water bottle</p>
       </td></tr>
     </table>
   </td></tr>
