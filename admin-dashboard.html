@@ -157,6 +157,11 @@
   .btn-lp-edit{background:transparent;border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:10px 14px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.85rem;color:var(--silver);cursor:pointer;transition:all 0.2s}
   .btn-lp-edit:hover{border-color:var(--blue-light);color:var(--white)}
   .lesson-contact{font-size:0.78rem;color:var(--silver-dark)}
+  .lp-ftab{background:transparent;border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:5px 14px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--silver);cursor:pointer;transition:all 0.15s;white-space:nowrap}
+  .lp-ftab:hover{border-color:var(--blue-light);color:var(--white)}
+  .lp-ftab.active{background:var(--blue);border-color:var(--blue);color:var(--white)}
+  .lp-ftab-count{background:rgba(255,255,255,0.15);border-radius:10px;padding:1px 6px;font-size:0.75rem;margin-left:4px}
+  .lp-ftab.active .lp-ftab-count{background:rgba(255,255,255,0.25)}
 </style>
 
   <!-- PWA -->
@@ -344,10 +349,30 @@
 
   <!-- LESSONS VIEW -->
   <div class="view-panel" id="view-lessons">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px">
       <h2 style="font-family:'Oswald',sans-serif;font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--white)">Lesson Packages</h2>
       <button class="btn-add" onclick="openLessonModal()">+ Add Package</button>
     </div>
+    <!-- Search + filter toolbar -->
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center">
+      <input id="lesson-search" type="text" placeholder="Search by name or email…" oninput="filterLessons()"
+        style="flex:1;min-width:200px;background:var(--dark-mid);border:1px solid rgba(255,255,255,0.12);border-radius:7px;padding:9px 14px;color:var(--white);font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;outline:none">
+      <select id="lesson-sort" onchange="filterLessons()"
+        style="background:var(--dark-mid);border:1px solid rgba(255,255,255,0.12);border-radius:7px;padding:9px 12px;color:var(--silver);font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;cursor:pointer;outline:none">
+        <option value="name">Sort: Name A–Z</option>
+        <option value="last_desc">Sort: Last Lesson (newest)</option>
+        <option value="last_asc">Sort: Last Lesson (oldest)</option>
+        <option value="remaining_desc">Sort: Most Sessions Left</option>
+        <option value="remaining_asc">Sort: Fewest Sessions Left</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap" id="lesson-filter-tabs">
+      <button class="lp-ftab active" onclick="setLessonFilter('all',this)">All <span class="lp-ftab-count" id="lft-all"></span></button>
+      <button class="lp-ftab" onclick="setLessonFilter('active',this)">Active <span class="lp-ftab-count" id="lft-active"></span></button>
+      <button class="lp-ftab" onclick="setLessonFilter('complete',this)">Complete <span class="lp-ftab-count" id="lft-complete"></span></button>
+      <button class="lp-ftab" onclick="setLessonFilter('pending',this)">Not Set Up <span class="lp-ftab-count" id="lft-pending"></span></button>
+    </div>
+    <div id="lesson-result-count" style="font-size:0.8rem;color:var(--silver);margin-bottom:12px"></div>
     <div id="lessons-content"><div class="loading">Loading…</div></div>
   </div>
 
@@ -1379,6 +1404,8 @@ let editingPromoId = null;
 
 // ── Lesson Packages ──────────────────────────────────────────────────────────
 let editingLessonId = null;
+let _allLessonPkgs = [];
+let _lessonFilter = 'all';
 
 async function loadLessons() {
   const el = document.getElementById('lessons-content');
@@ -1386,46 +1413,109 @@ async function loadLessons() {
   try {
     const res = await fetch(`${API}/lesson-packages`, { headers: authHeaders() });
     if (!res.ok) throw new Error('Failed to load');
-    const pkgs = await res.json();
-    if (!pkgs.length) { el.innerHTML = '<p style="color:var(--silver);padding:20px 0">No lesson packages yet. Use "+ Add Package" to get started.</p>'; return; }
-    const cards = pkgs.map(p => {
-      const remaining = p.total_sessions - p.sessions_used;
-      const pct = Math.round((p.sessions_used / p.total_sessions) * 100);
-      const isDone = remaining <= 0;
-      const isLow = !isDone && remaining === 1;
-      const barClass = isDone ? 'done' : isLow ? 'low' : '';
-      const badgeClass = isDone ? 'done' : 'active';
-      const badgeText = isDone ? 'Complete' : `${remaining} left`;
-      const sport = (p.sport ?? 'baseball').charAt(0).toUpperCase() + (p.sport ?? 'baseball').slice(1);
-      const contact = [p.client_email, p.client_phone].filter(Boolean).join(' · ');
-      const lastUsed = p.last_used_at ? new Date(p.last_used_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null;
-      return `<div class="lesson-card">
-        <div class="lesson-card-header">
-          <div>
-            <div class="lesson-card-name">${p.client_name}</div>
-            <div class="lesson-card-sport">${sport}</div>
-            ${contact ? `<div class="lesson-contact" style="margin-top:4px">${contact}</div>` : ''}
-          </div>
-          <span class="lesson-badge ${badgeClass}">${badgeText}</span>
-        </div>
-        <div class="lesson-progress">
-          <div class="lesson-progress-label"><span>${p.sessions_used}</span> of <span>${p.total_sessions}</span> sessions used</div>
-          <div class="lesson-bar-track"><div class="lesson-bar-fill ${barClass}" style="width:${pct}%"></div></div>
-        </div>
-        ${lastUsed ? `<div style="font-size:0.78rem;color:var(--silver)">Last lesson: <strong style="color:#fff">${lastUsed}</strong> <button onclick="toggleHistory('${p.id}')" style="background:none;border:none;color:var(--blue-light);font-size:0.75rem;cursor:pointer;padding:0;margin-left:6px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:0.06em">View History ▾</button></div>` : ''}
-        <div id="history-${p.id}" style="display:none;background:rgba(0,0,0,0.2);border-radius:6px;padding:10px;font-size:0.78rem;color:var(--silver)"><div class="loading" style="font-size:0.78rem">Loading…</div></div>
-        ${p.notes ? `<div style="font-size:0.78rem;color:var(--silver-dark);font-style:italic">${p.notes}</div>` : ''}
-        <div class="lesson-card-footer">
-          <button class="btn-mark-used" onclick="markLessonUsed('${p.id}')" ${isDone ? 'disabled' : ''}>✓ Mark Lesson Used</button>
-          <button class="btn-lp-edit" onclick="openLessonModal('${p.id}')">Edit</button>
-          <button class="btn-lp-edit" onclick="deleteLessonPackage('${p.id}')" style="color:#ff7b7b;border-color:#ff7b7b55">Delete</button>
-        </div>
-      </div>`;
-    }).join('');
-    el.innerHTML = `<div class="lesson-grid">${cards}</div>`;
+    _allLessonPkgs = await res.json();
+    updateLessonCounts();
+    filterLessons();
   } catch(e) {
     el.innerHTML = `<p style="color:#ff7b7b;padding:20px 0">Error: ${e.message}</p>`;
   }
+}
+
+function updateLessonCounts() {
+  const counts = { all: 0, active: 0, complete: 0, pending: 0 };
+  _allLessonPkgs.forEach(p => {
+    counts.all++;
+    if (p.total_sessions === 0) counts.pending++;
+    else if (p.sessions_used >= p.total_sessions) counts.complete++;
+    else counts.active++;
+  });
+  ['all','active','complete','pending'].forEach(k => {
+    const el = document.getElementById(`lft-${k}`);
+    if (el) el.textContent = counts[k];
+  });
+}
+
+function setLessonFilter(f, btn) {
+  _lessonFilter = f;
+  document.querySelectorAll('.lp-ftab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterLessons();
+}
+
+function filterLessons() {
+  const el = document.getElementById('lessons-content');
+  const q = (document.getElementById('lesson-search')?.value ?? '').toLowerCase().trim();
+  const sort = document.getElementById('lesson-sort')?.value ?? 'name';
+
+  let pkgs = _allLessonPkgs.filter(p => {
+    // filter tab
+    const remaining = p.total_sessions - p.sessions_used;
+    if (_lessonFilter === 'active' && (p.total_sessions === 0 || remaining <= 0)) return false;
+    if (_lessonFilter === 'complete' && (p.total_sessions === 0 || remaining > 0)) return false;
+    if (_lessonFilter === 'pending' && p.total_sessions !== 0) return false;
+    // search
+    if (q) {
+      const name = (p.client_name ?? '').toLowerCase();
+      const email = (p.client_email ?? '').toLowerCase();
+      if (!name.includes(q) && !email.includes(q)) return false;
+    }
+    return true;
+  });
+
+  // sort
+  pkgs = [...pkgs].sort((a, b) => {
+    if (sort === 'name') return (a.client_name ?? '').localeCompare(b.client_name ?? '');
+    if (sort === 'last_desc') return (b.last_used_at ?? '').localeCompare(a.last_used_at ?? '');
+    if (sort === 'last_asc') return (a.last_used_at ?? '').localeCompare(b.last_used_at ?? '');
+    if (sort === 'remaining_desc') return (b.total_sessions - b.sessions_used) - (a.total_sessions - a.sessions_used);
+    if (sort === 'remaining_asc') return (a.total_sessions - a.sessions_used) - (b.total_sessions - b.sessions_used);
+    return 0;
+  });
+
+  const countEl = document.getElementById('lesson-result-count');
+  if (countEl) countEl.textContent = pkgs.length === _allLessonPkgs.length ? `${pkgs.length} packages` : `${pkgs.length} of ${_allLessonPkgs.length} packages`;
+
+  if (!pkgs.length) {
+    el.innerHTML = '<p style="color:var(--silver);padding:20px 0">No packages match your search.</p>';
+    return;
+  }
+
+  const cards = pkgs.map(p => {
+    const remaining = p.total_sessions - p.sessions_used;
+    const pct = p.total_sessions > 0 ? Math.round((p.sessions_used / p.total_sessions) * 100) : 0;
+    const isPending = p.total_sessions === 0;
+    const isDone = !isPending && remaining <= 0;
+    const isLow = !isDone && !isPending && remaining === 1;
+    const barClass = isDone ? 'done' : isLow ? 'low' : '';
+    const badgeClass = isDone ? 'done' : 'active';
+    const badgeText = isPending ? 'Not Set Up' : isDone ? 'Complete' : `${remaining} left`;
+    const sport = (p.sport ?? 'baseball').charAt(0).toUpperCase() + (p.sport ?? 'baseball').slice(1);
+    const contact = [p.client_email, p.client_phone].filter(Boolean).join(' · ');
+    const lastUsed = p.last_used_at ? new Date(p.last_used_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null;
+    return `<div class="lesson-card">
+      <div class="lesson-card-header">
+        <div>
+          <div class="lesson-card-name">${p.client_name}</div>
+          <div class="lesson-card-sport">${sport}</div>
+          ${contact ? `<div class="lesson-contact" style="margin-top:4px">${contact}</div>` : ''}
+        </div>
+        <span class="lesson-badge ${isPending ? '' : badgeClass}" style="${isPending ? 'background:rgba(255,255,255,0.07);color:var(--silver);border:1px solid rgba(255,255,255,0.15)' : ''}">${badgeText}</span>
+      </div>
+      <div class="lesson-progress">
+        <div class="lesson-progress-label"><span>${p.sessions_used}</span> of <span>${p.total_sessions}</span> sessions used</div>
+        <div class="lesson-bar-track"><div class="lesson-bar-fill ${barClass}" style="width:${pct}%"></div></div>
+      </div>
+      ${lastUsed ? `<div style="font-size:0.78rem;color:var(--silver)">Last lesson: <strong style="color:#fff">${lastUsed}</strong> <button onclick="toggleHistory('${p.id}')" style="background:none;border:none;color:var(--blue-light);font-size:0.75rem;cursor:pointer;padding:0;margin-left:6px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:0.06em">View History ▾</button></div>` : ''}
+      <div id="history-${p.id}" style="display:none;background:rgba(0,0,0,0.2);border-radius:6px;padding:10px;font-size:0.78rem;color:var(--silver)"><div class="loading" style="font-size:0.78rem">Loading…</div></div>
+      ${p.notes ? `<div style="font-size:0.78rem;color:var(--silver-dark);font-style:italic">${p.notes}</div>` : ''}
+      <div class="lesson-card-footer">
+        <button class="btn-mark-used" onclick="markLessonUsed('${p.id}')" ${isDone ? 'disabled' : ''}>✓ Mark Lesson Used</button>
+        <button class="btn-lp-edit" onclick="openLessonModal('${p.id}')">Edit</button>
+        <button class="btn-lp-edit" onclick="deleteLessonPackage('${p.id}')" style="color:#ff7b7b;border-color:#ff7b7b55">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+  el.innerHTML = `<div class="lesson-grid">${cards}</div>`;
 }
 
 async function markLessonUsed(id) {
