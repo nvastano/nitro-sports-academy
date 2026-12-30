@@ -16,333 +16,167 @@
       min-height: 100vh;
     }
 
-    /* ── Hero ── */
-    .hero {
-      position: relative;
-      background: linear-gradient(160deg, #0d1f3c 0%, #060d1a 60%);
-      overflow: hidden;
-      padding: 48px 24px 56px;
+    /* ── Top bar ── */
+    .topbar {
+      background: #060d1a;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      padding: 14px 24px;
       text-align: center;
     }
-    .hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(59,130,246,.18) 0%, transparent 70%);
-      pointer-events: none;
-    }
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(59,130,246,.15);
-      border: 1px solid rgba(59,130,246,.3);
-      border-radius: 100px;
-      padding: 6px 16px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: #60a5fa;
-      margin-bottom: 20px;
-    }
-    .hero h1 {
-      font-size: clamp(32px, 7vw, 60px);
-      font-weight: 900;
-      line-height: 1.08;
-      letter-spacing: -.02em;
-      color: #fff;
-      max-width: 760px;
-      margin: 0 auto 16px;
-    }
-    .hero h1 span { color: #3b82f6; }
-    .hero-sub {
-      font-size: 18px;
-      color: #94a3b8;
-      max-width: 520px;
-      margin: 0 auto 32px;
-    }
+    .topbar a { color: #60a5fa; font-size: 13px; text-decoration: none; font-weight: 500; }
 
-    /* ── Event Details Bar ── */
-    .event-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px 32px;
-      background: rgba(30,41,59,.7);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 14px;
-      padding: 20px 28px;
-      max-width: 760px;
-      margin: 0 auto 36px;
-    }
-    .event-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 14px;
-      font-weight: 500;
-    }
-    .event-item .icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: rgba(59,130,246,.15);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-    .event-item .label { color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; display: block; }
-    .event-item .value { color: #f1f5f9; font-weight: 600; }
-
-    /* ── Coach Feature ── */
-    .coach-feature {
-      max-width: 760px;
-      margin: 0 auto 32px;
-      background: rgba(30,41,59,.5);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 20px;
-      padding: 28px 32px;
-      display: flex;
-      align-items: center;
-      gap: 28px;
-    }
-    @media (max-width: 600px) {
-      .coach-feature { flex-direction: column; text-align: center; padding: 24px 20px; gap: 20px; }
-    }
-    .coach-photo {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      object-fit: cover;
-      object-position: top;
-      flex-shrink: 0;
-      border: 3px solid rgba(59,130,246,.4);
-    }
-    .coach-photo-placeholder {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 40px;
-      font-weight: 800;
-      color: #fff;
-      flex-shrink: 0;
-      border: 3px solid rgba(59,130,246,.4);
-    }
-    .coach-info {}
-    .coach-badge {
-      display: inline-block;
-      background: rgba(59,130,246,.15);
-      border: 1px solid rgba(59,130,246,.3);
-      border-radius: 100px;
-      padding: 3px 12px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      color: #60a5fa;
-      margin-bottom: 8px;
-    }
-    .coach-name-big {
-      font-size: 24px;
-      font-weight: 800;
-      color: #fff;
-      line-height: 1.2;
-    }
-    .coach-role-desc {
-      font-size: 14px;
-      color: #94a3b8;
-      margin-top: 6px;
-    }
-    .coach-pedro-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255,255,255,.07);
-    }
-    @media (max-width: 600px) { .coach-pedro-row { justify-content: center; } }
-    .pedro-avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #1e40af, #3b82f6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
-      flex-shrink: 0;
-    }
-    .pedro-label { font-size: 13px; color: #cbd5e1; }
-    .pedro-label strong { color: #fff; }
-
-    /* ── Topics ── */
-    .topics-section {
-      max-width: 760px;
-      margin: 0 auto 32px;
-      padding: 0 24px;
-    }
-    .section-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: .1em;
-      color: #3b82f6;
-      font-weight: 600;
-      margin-bottom: 16px;
-    }
-    .topics-grid {
+    /* ── Layout ── */
+    .page-wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
     }
-    .topic-card {
-      background: rgba(30,41,59,.5);
-      border: 1px solid rgba(255,255,255,.07);
-      border-radius: 12px;
-      padding: 18px 20px;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
+    @media (max-width: 760px) {
+      .page-wrap { grid-template-columns: 1fr; gap: 32px; padding: 32px 16px 60px; }
     }
-    .topic-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
-    .topic-title { font-size: 14px; font-weight: 600; color: #f1f5f9; }
-    .topic-desc { font-size: 12px; color: #64748b; margin-top: 4px; }
 
-    /* ── Urgency ── */
-    .urgency {
-      max-width: 760px;
-      margin: 0 auto 40px;
-      padding: 0 24px;
+    /* ── Flyer Column ── */
+    .flyer-col {}
+    .flyer-img {
+      width: 100%;
+      border-radius: 20px;
+      display: block;
+      box-shadow: 0 24px 60px rgba(0,0,0,.6);
     }
-    .urgency-inner {
-      background: linear-gradient(135deg, rgba(239,68,68,.12), rgba(239,68,68,.06));
-      border: 1px solid rgba(239,68,68,.3);
-      border-radius: 12px;
-      padding: 16px 20px;
+    .credentials {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cred-item {
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 14px;
-      color: #fca5a5;
-      font-weight: 500;
+      gap: 10px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .cred-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ef4444;
+      flex-shrink: 0;
     }
 
-    /* ── Form ── */
-    .form-section {
-      max-width: 680px;
-      margin: 0 auto 80px;
-      padding: 0 24px;
-    }
+    /* ── Form Column ── */
+    .form-col {}
     .form-card {
-      background: rgba(15,23,42,.9);
+      background: rgba(15,23,42,.95);
       border: 1px solid rgba(255,255,255,.1);
       border-radius: 20px;
-      padding: 36px;
+      padding: 32px;
+      position: sticky;
+      top: 24px;
     }
-    @media (max-width: 540px) { .form-card { padding: 24px 20px; } }
-    .form-title { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 6px; }
-    .form-subtitle { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+    @media (max-width: 540px) { .form-card { padding: 24px 18px; } }
 
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 540px) { .form-row { grid-template-columns: 1fr; } }
+    .form-title { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .form-subtitle { font-size: 14px; color: #64748b; margin-bottom: 24px; }
 
-    .field { margin-bottom: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 400px) { .form-row { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 14px; }
     label {
       display: block;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: .04em;
+      letter-spacing: .05em;
       text-transform: uppercase;
       color: #94a3b8;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     label .req { color: #3b82f6; margin-left: 2px; }
     input, select {
       width: 100%;
       background: rgba(30,41,59,.8);
       border: 1px solid rgba(255,255,255,.1);
-      border-radius: 10px;
+      border-radius: 9px;
       color: #f1f5f9;
       font-family: inherit;
-      font-size: 15px;
-      padding: 11px 14px;
+      font-size: 14px;
+      padding: 10px 13px;
       outline: none;
       transition: border-color .15s;
     }
     input:focus, select:focus { border-color: #3b82f6; }
     input::placeholder { color: #475569; }
-    select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2364748b' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+    select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2364748b' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
     select option { background: #1e293b; }
 
     .form-divider {
       border: none;
       border-top: 1px solid rgba(255,255,255,.07);
-      margin: 24px 0;
+      margin: 18px 0;
     }
     .form-section-label {
-      font-size: 11px;
+      font-size: 10px;
       text-transform: uppercase;
       letter-spacing: .1em;
       color: #3b82f6;
-      font-weight: 600;
-      margin-bottom: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
     }
 
     .price-note {
       background: rgba(59,130,246,.08);
       border: 1px solid rgba(59,130,246,.2);
-      border-radius: 10px;
-      padding: 14px 16px;
-      font-size: 14px;
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 13px;
       color: #93c5fd;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
-    .price-note strong { color: #fff; font-size: 20px; }
+    .price-note strong { color: #fff; font-size: 18px; }
 
     .submit-btn {
       width: 100%;
-      background: #3b82f6;
+      background: #ef4444;
       color: #fff;
       border: none;
-      border-radius: 12px;
+      border-radius: 11px;
       font-family: inherit;
-      font-size: 16px;
-      font-weight: 700;
-      padding: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      padding: 14px;
       cursor: pointer;
       transition: background .15s, transform .1s;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      text-transform: uppercase;
     }
-    .submit-btn:hover { background: #2563eb; }
+    .submit-btn:hover { background: #dc2626; }
     .submit-btn:active { transform: scale(.98); }
-    .submit-btn:disabled { background: #1e3a5f; color: #475569; cursor: not-allowed; }
+    .submit-btn:disabled { background: #3f1515; color: #6b2929; cursor: not-allowed; }
+
     .square-lock {
-      font-size: 12px;
+      font-size: 11px;
       color: #475569;
       text-align: center;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     #form-error {
-      margin-bottom: 16px;
-      border-radius: 10px;
-      padding: 14px 16px;
-      font-size: 14px;
+      margin-bottom: 14px;
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 13px;
       font-weight: 500;
       background: rgba(239,68,68,.12);
       border: 1px solid rgba(239,68,68,.3);
@@ -350,27 +184,40 @@
       display: none;
     }
 
-    /* ── Success overlay ── */
+    /* ── Success Screen ── */
     .success-screen {
       display: none;
       text-align: center;
-      padding: 48px 24px;
+      padding: 40px 20px;
     }
     .success-screen.visible { display: block; }
     .success-icon {
-      width: 72px;
-      height: 72px;
+      width: 64px;
+      height: 64px;
       background: rgba(34,197,94,.15);
       border: 2px solid rgba(34,197,94,.4);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
-      margin: 0 auto 20px;
+      font-size: 28px;
+      margin: 0 auto 18px;
     }
-    .success-screen h2 { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 10px; }
-    .success-screen p { font-size: 15px; color: #94a3b8; max-width: 440px; margin: 0 auto; }
+    .success-screen h2 { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .success-screen p { font-size: 14px; color: #94a3b8; }
+
+    /* ── Urgency strip ── */
+    .urgency-strip {
+      background: linear-gradient(90deg, rgba(239,68,68,.15), rgba(239,68,68,.08));
+      border-top: 1px solid rgba(239,68,68,.2);
+      border-bottom: 1px solid rgba(239,68,68,.2);
+      padding: 12px 24px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fca5a5;
+      letter-spacing: .02em;
+    }
 
     footer {
       text-align: center;
@@ -384,185 +231,117 @@
 </head>
 <body>
 
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-eyebrow">⚾ Nitro Sports Academy Presents</div>
-  <h1>Middle School<br><span>Pitching Clinic</span></h1>
-  <p class="hero-sub">Two hours of elite instruction with a former professional pitcher. Limited spots available.</p>
-
-  <div class="event-bar">
-    <div class="event-item">
-      <div class="icon">📅</div>
-      <div>
-        <span class="label">Date</span>
-        <span class="value">Saturday, Jan 23</span>
-      </div>
-    </div>
-    <div class="event-item">
-      <div class="icon">🕙</div>
-      <div>
-        <span class="label">Time</span>
-        <span class="value">10:00 AM – 12:00 PM</span>
-      </div>
-    </div>
-    <div class="event-item">
-      <div class="icon">📍</div>
-      <div>
-        <span class="label">Location</span>
-        <span class="value">Nitro Sports Academy, Spring Hill TN</span>
-      </div>
-    </div>
-    <div class="event-item">
-      <div class="icon">💵</div>
-      <div>
-        <span class="label">Cost</span>
-        <span class="value">$100 / Player</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Coach Feature Card -->
-  <div class="coach-feature">
-    <!-- Matt's photo: drop an image file named matt-spann.jpg into the root of the site,
-         or replace the src below with any URL to his photo -->
-    <img id="matt-photo" class="coach-photo" src="matt-spann.jpg" alt="Coach Matt Spann"
-         onerror="this.style.display='none';document.getElementById('matt-initials').style.display='flex'">
-    <div id="matt-initials" class="coach-photo-placeholder" style="display:none">MS</div>
-    <div class="coach-info">
-      <div class="coach-badge">Featured Coach</div>
-      <div class="coach-name-big">Coach Matt Spann</div>
-      <div class="coach-role-desc">Former professional baseball player · Specializing in pitcher development, mental preparation, and in-game situational pitching</div>
-      <div class="coach-pedro-row">
-        <div class="pedro-avatar">PH</div>
-        <div class="pedro-label">Hosted by <strong>Coach Pedro Hernandez</strong> · Nitro Sports Academy</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Topics -->
-<section class="topics-section">
-  <div class="section-label">What We'll Cover</div>
-  <div class="topics-grid">
-    <div class="topic-card">
-      <div class="topic-icon">🧠</div>
-      <div>
-        <div class="topic-title">Mental Preparation</div>
-        <div class="topic-desc">Focus, composure, and pitcher's mindset on the mound</div>
-      </div>
-    </div>
-    <div class="topic-card">
-      <div class="topic-icon">🌀</div>
-      <div>
-        <div class="topic-title">Warm-Up Routines</div>
-        <div class="topic-desc">Pro-level arm care and pitching warm-up sequences</div>
-      </div>
-    </div>
-    <div class="topic-card">
-      <div class="topic-icon">⚡</div>
-      <div>
-        <div class="topic-title">In-Game Pressure</div>
-        <div class="topic-desc">Managing high-pressure situations and runners on base</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Urgency -->
-<div class="urgency">
-  <div class="urgency-inner">
-    <span style="font-size:20px">⚠️</span>
-    <span>Spots are limited — register early to secure your place.</span>
-  </div>
+<div class="topbar">
+  <a href="https://nitrosportsacademy.com">← Nitro Sports Academy</a>
 </div>
 
-<!-- Registration Form -->
-<section class="form-section">
+<div class="urgency-strip">
+  ⚠️ &nbsp; Spots are limited — register early to secure your place
+</div>
 
-  <!-- Success Screen (shown after payment redirect back) -->
-  <div class="success-screen" id="success-screen">
-    <div class="success-icon">✓</div>
-    <h2>You're Registered!</h2>
-    <p>Your spot is confirmed for January 23rd. Coach Pedro will follow up with more details soon. See you on the mound!</p>
+<div class="page-wrap">
+
+  <!-- Left: Flyer -->
+  <div class="flyer-col">
+    <img class="flyer-img" src="pitching-clinic-flyer.png" alt="Nitro Sports Academy Pitching Clinic – Coach Matt Spann, Jan 23, 10am–12pm, $100">
+    <div class="credentials">
+      <div class="cred-item"><div class="cred-dot"></div>Drafted by the Tampa Bay Rays (2010)</div>
+      <div class="cred-item"><div class="cred-dot"></div>7 years pro — Rays / Nationals</div>
+      <div class="cred-item"><div class="cred-dot"></div>Expert in pitcher development &amp; mental prep</div>
+      <div class="cred-item"><div class="cred-dot"></div>2-hour hands-on session, middle school pitchers</div>
+    </div>
   </div>
 
-  <div class="form-card" id="form-card">
-    <div class="form-title">Register Your Pitcher</div>
-    <div class="form-subtitle">Fill out the form below — you'll be taken to a secure Square checkout to complete your $100 payment.</div>
+  <!-- Right: Form -->
+  <div class="form-col">
 
-    <div id="form-error"></div>
-
-    <form id="reg-form" novalidate>
-      <div class="form-section-label">Player Info</div>
-
-      <div class="form-row">
-        <div class="field">
-          <label>Player Name <span class="req">*</span></label>
-          <input type="text" name="player_name" placeholder="First Last" required>
-        </div>
-        <div class="field">
-          <label>Player Age</label>
-          <input type="text" name="player_age" placeholder="e.g. 12">
-        </div>
+    <!-- Success screen (shown after Square redirects back) -->
+    <div class="form-card">
+      <div class="success-screen" id="success-screen">
+        <div class="success-icon">✓</div>
+        <h2>You're Registered!</h2>
+        <p>Your spot is confirmed for January 23rd. Coach Pedro will follow up with more details. See you on the mound!</p>
       </div>
 
-      <div class="form-row">
-        <div class="field">
-          <label>Skill Level</label>
-          <select name="skill_level">
-            <option value="">Select level…</option>
-            <option>Beginner</option>
-            <option>Intermediate</option>
-            <option>Travel</option>
-            <option>Advanced Travel / High School</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Current Team</label>
-          <input type="text" name="current_team" placeholder="Team name">
-        </div>
+      <div id="form-body">
+        <div class="form-title">Register Your Pitcher</div>
+        <div class="form-subtitle">Fill out the form — you'll be taken to a secure Square checkout to complete your $100 payment.</div>
+
+        <div id="form-error"></div>
+
+        <form id="reg-form" novalidate>
+          <div class="form-section-label">Player Info</div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Player Name <span class="req">*</span></label>
+              <input type="text" name="player_name" placeholder="First Last" required>
+            </div>
+            <div class="field">
+              <label>Age</label>
+              <input type="text" name="player_age" placeholder="e.g. 12">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Skill Level</label>
+              <select name="skill_level">
+                <option value="">Select…</option>
+                <option>Beginner</option>
+                <option>Intermediate</option>
+                <option>Travel</option>
+                <option>Advanced Travel / High School</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Current Team</label>
+              <input type="text" name="current_team" placeholder="Team name">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>How did you hear about Coach Pedro?</label>
+            <input type="text" name="heard_about" placeholder="Social media, friend, etc.">
+          </div>
+
+          <hr class="form-divider">
+          <div class="form-section-label">Parent / Guardian</div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Name <span class="req">*</span></label>
+              <input type="text" name="parent_name" placeholder="First Last" required>
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input type="tel" name="phone" placeholder="(615) 000-0000">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Email <span class="req">*</span></label>
+            <input type="email" name="email" placeholder="you@example.com" required>
+          </div>
+
+          <hr class="form-divider">
+
+          <div class="price-note">
+            <span>💳</span>
+            <span><strong>$100</strong> per player · Secure checkout via Square</span>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submit-btn">
+            <span>Register &amp; Pay Now</span>
+            <span>→</span>
+          </button>
+          <div class="square-lock">🔒 Payments processed securely by Square</div>
+        </form>
       </div>
+    </div>
 
-      <div class="field">
-        <label>How did you hear about Coach Pedro?</label>
-        <input type="text" name="heard_about" placeholder="Social media, friend, etc.">
-      </div>
-
-      <hr class="form-divider">
-      <div class="form-section-label">Parent / Guardian Info</div>
-
-      <div class="form-row">
-        <div class="field">
-          <label>Parent / Guardian Name <span class="req">*</span></label>
-          <input type="text" name="parent_name" placeholder="First Last" required>
-        </div>
-        <div class="field">
-          <label>Phone</label>
-          <input type="tel" name="phone" placeholder="(615) 000-0000">
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Email <span class="req">*</span></label>
-        <input type="email" name="email" placeholder="you@example.com" required>
-      </div>
-
-      <hr class="form-divider">
-
-      <div class="price-note">
-        <span>💳</span>
-        <span><strong>$100</strong> per player · Secure checkout powered by Square</span>
-      </div>
-
-      <button type="submit" class="submit-btn" id="submit-btn">
-        <span>Continue to Payment</span>
-        <span>→</span>
-      </button>
-      <div class="square-lock">🔒 Payments processed securely by Square</div>
-    </form>
   </div>
-
-</section>
+</div>
 
 <footer>
   <a href="https://nitrosportsacademy.com">Nitro Sports Academy</a> · Spring Hill, TN ·
@@ -572,10 +351,10 @@
 <script>
   const API = 'https://nitro-crm.nicholas-vastano.workers.dev';
 
-  // Show success screen if returning from Square payment
+  // Show success screen if returning from Square
   const params = new URLSearchParams(location.search);
   if (params.get('payment') === 'success') {
-    document.getElementById('form-card').style.display = 'none';
+    document.getElementById('form-body').style.display = 'none';
     document.getElementById('success-screen').classList.add('visible');
   }
 
@@ -624,7 +403,7 @@
       errorEl.textContent = `Error: ${err.message}. Please try again.`;
       errorEl.style.display = 'block';
       btn.disabled = false;
-      btn.innerHTML = '<span>Continue to Payment</span> <span>→</span>';
+      btn.innerHTML = '<span>Register &amp; Pay Now</span> <span>→</span>';
     }
   });
 </script>

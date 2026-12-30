@@ -56,6 +56,27 @@
   <a href="contact.html">Contact Us</a>
 </nav>
 
+<!-- Pitching Clinic Banner — hidden after Jan 23 2027 -->
+<div id="clinic-banner" style="display:none; background: linear-gradient(90deg, #7f1d1d, #991b1b, #7f1d1d); border-bottom: 2px solid #ef4444; padding: 0;">
+  <div style="max-width:1200px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:14px; flex:1; min-width:0;">
+      <span style="font-size:24px; flex-shrink:0;">⚾</span>
+      <div>
+        <span style="font-weight:800; font-size:14px; color:#fff; text-transform:uppercase; letter-spacing:.04em;">Pitching Clinic — Saturday, Jan 23rd</span>
+        <span style="color:#fca5a5; font-size:13px; margin-left:12px;">Coach Matt Spann (Tampa Bay Rays) · 10am–12pm · $100/player · Limited spots</span>
+      </div>
+    </div>
+    <a href="/pitching-clinic.html" style="flex-shrink:0; background:#ef4444; color:#fff; text-decoration:none; font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:.05em; padding:9px 18px; border-radius:8px; white-space:nowrap; transition:background .15s;" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'">Register Now →</a>
+  </div>
+</div>
+<script>
+(function(){
+  if (new Date() < new Date('2027-01-23T23:59:59')) {
+    document.getElementById('clinic-banner').style.display = 'block';
+  }
+})();
+</script>
+
 <section style="background: var(--dark); padding: 60px 24px 80px; min-height: 80vh;">
   <div style="max-width: 1200px; margin: 0 auto;">
 

@@ -279,5 +279,151 @@
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
     }
   </script>
+
+<!-- Pitching Clinic Popup — expires Jan 23 2027 -->
+<style>
+  #clinic-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.75);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  #clinic-overlay.show { display: flex; }
+  #clinic-modal {
+    background: #0d1826;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 20px;
+    max-width: 480px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    animation: popIn .25s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(.92); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  #clinic-modal img {
+    width: 100%;
+    display: block;
+  }
+  #clinic-modal-body {
+    padding: 20px 24px 24px;
+  }
+  #clinic-modal-body h3 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  #clinic-modal-body p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .clinic-modal-btns {
+    display: flex;
+    gap: 10px;
+  }
+  .clinic-btn-primary {
+    flex: 1;
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+    padding: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    display: block;
+    transition: background .15s;
+  }
+  .clinic-btn-primary:hover { background: #dc2626; }
+  .clinic-btn-dismiss {
+    background: rgba(255,255,255,.07);
+    color: #94a3b8;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 12px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s;
+  }
+  .clinic-btn-dismiss:hover { background: rgba(255,255,255,.12); }
+  #clinic-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    background: rgba(0,0,0,.5);
+    border: none;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+</style>
+
+<div id="clinic-overlay">
+  <div id="clinic-modal">
+    <button id="clinic-close" onclick="dismissClinicPopup()" aria-label="Close">✕</button>
+    <img src="pitching-clinic-flyer.png" alt="Nitro Sports Academy Pitching Clinic – Jan 23">
+    <div id="clinic-modal-body">
+      <h3>⚾ Pitching Clinic — Jan 23rd</h3>
+      <p>Coach Matt Spann (Tampa Bay Rays / Nationals) is hosting a 2-hour hands-on clinic for middle school pitchers. Spots are limited — $100 per player.</p>
+      <div class="clinic-modal-btns">
+        <a href="/pitching-clinic.html" class="clinic-btn-primary">Register Now →</a>
+        <button class="clinic-btn-dismiss" onclick="dismissClinicPopup()">Maybe Later</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Only show before Jan 23 2027
+  var deadline = new Date('2027-01-23T23:59:59');
+  if (new Date() >= deadline) return;
+
+  // Show once per day
+  var lastSeen = localStorage.getItem('clinicPopupSeen');
+  var now = Date.now();
+  if (lastSeen && (now - parseInt(lastSeen)) < 86400000) return;
+
+  // Show after a short delay
+  setTimeout(function() {
+    document.getElementById('clinic-overlay').classList.add('show');
+  }, 1200);
+
+  // Close on backdrop click
+  document.getElementById('clinic-overlay').addEventListener('click', function(e) {
+    if (e.target === this) dismissClinicPopup();
+  });
+})();
+
+function dismissClinicPopup() {
+  document.getElementById('clinic-overlay').classList.remove('show');
+  localStorage.setItem('clinicPopupSeen', Date.now().toString());
+}
+</script>
 </body>
 </html>
