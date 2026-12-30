@@ -388,26 +388,22 @@
         histEl.style.display = 'none';
       }
 
-      // Show upcoming / recent bookings
+      // Show upcoming bookings (future only — past sessions are in Session History)
       const now = new Date();
       const futureBookings = upcoming.filter(u => new Date(u.start_time) > now);
-      const recentBookings = upcoming.filter(u => new Date(u.start_time) <= now);
-      if (upcoming.length) {
+      if (futureBookings.length) {
         const upcomingList = document.getElementById('upcomingList');
-        upcomingList.innerHTML = upcoming.map(u => {
+        upcomingList.innerHTML = futureBookings.map(u => {
           const start = new Date(u.start_time);
-          const isFuture = start > now;
           const dateStr = start.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
           const timeStr = start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) + ' CT';
-          const statusLabel = u.status === 'confirmed' ? 'Confirmed' : isFuture ? 'Upcoming' : 'Pending';
-          const statusClass = u.status === 'confirmed' ? 'confirmed' : isFuture ? 'upcoming' : 'pending';
           const eventLabel = u.event_type ? u.event_type.replace(/1\.1 with pedro ?/i, '').trim() || '1.1 with Pedro' : '1.1 with Pedro';
           return `<div class="upcoming-row">
             <div>
               <div class="udate">${dateStr} · ${timeStr}</div>
               <div style="color:var(--silver);font-size:0.78rem;margin-top:2px">${eventLabel}</div>
             </div>
-            <span class="ustatus ${statusClass}">${statusLabel}</span>
+            <span class="ustatus upcoming">Scheduled</span>
           </div>`;
         }).join('');
         document.getElementById('upcomingSection').classList.add('show');
