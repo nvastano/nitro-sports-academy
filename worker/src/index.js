@@ -2099,6 +2099,103 @@ var src_default = {
       return json(results);
     }
 
+    // POST /pitching-clinic/confirm — called by frontend after Square redirect; sends confirmation email
+    if (method === "POST" && path === "/pitching-clinic/confirm") {
+      let body;
+      try { body = await request.json(); } catch { return err("Invalid JSON"); }
+      const { id } = body;
+      if (!id) return err("id required");
+
+      const reg = await env.DB.prepare("SELECT * FROM clinic_registrations WHERE id=?").bind(id).first();
+      if (!reg) return err("Registration not found", 404);
+
+      // Mark confirmed (idempotent)
+      await env.DB.prepare("UPDATE clinic_registrations SET payment_status='paid' WHERE id=?").bind(id).run();
+
+      // Build ICS calendar attachment (Jan 23 2027, 10am-12pm CT = UTC-6 in January)
+      const icsContent = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Nitro Sports Academy//Pitching Clinic//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:REQUEST",
+        "BEGIN:VEVENT",
+        `UID:clinic-${id}@nitrosportsacademy.com`,
+        "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z",
+        "DTSTART:20270123T160000Z",
+        "DTEND:20270123T180000Z",
+        `SUMMARY:Nitro Pitching Clinic — ${reg.player_name}`,
+        "DESCRIPTION:2-hour hands-on pitching clinic with Coach Matt Spann (Tampa Bay Rays / Nationals). Covering mental prep\\, warmup routines\\, and in-game stress relief.",
+        "LOCATION:Nitro Sports Academy\\, Spring Hill\\, TN",
+        "ORGANIZER;CN=Nitro Sports Academy:mailto:pedro@nitrosportsacademy.com",
+        "STATUS:CONFIRMED",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const icsBase64 = btoa(unescape(encodeURIComponent(icsContent)));
+
+      const emailHtml = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#0d1826;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#0d1826;padding:40px 20px;">
+<tr><td align="center">
+<table width="560" cellpadding="0" cellspacing="0" style="background:#0f1e35;border-radius:16px;overflow:hidden;max-width:560px;width:100%;">
+  <tr><td style="background:#ef4444;padding:6px 24px;text-align:center;">
+    <p style="margin:0;color:#fff;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">⚾ Registration Confirmed</p>
+  </td></tr>
+  <tr><td style="padding:32px 32px 8px;">
+    <h1 style="margin:0 0 8px;color:#fff;font-size:26px;font-weight:900;">You're registered!</h1>
+    <p style="margin:0;color:#94a3b8;font-size:16px;line-height:1.6;"><strong style="color:#fff">${reg.player_name}</strong> is all set for the Nitro Sports Academy Pitching Clinic.</p>
+  </td></tr>
+  <tr><td style="padding:24px 32px;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="background:#1e2f47;border-radius:12px;padding:20px;">
+      <tr><td style="padding:0 20px;">
+        <p style="margin:0 0 10px;color:#94a3b8;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;">Event Details</p>
+        <p style="margin:0 0 8px;color:#fff;font-size:15px;">📅 <strong>Saturday, January 23rd</strong> · 10:00 AM – 12:00 PM</p>
+        <p style="margin:0 0 8px;color:#fff;font-size:15px;">📍 Nitro Sports Academy, Spring Hill, TN</p>
+        <p style="margin:0;color:#fff;font-size:15px;">💵 $100 — <span style="color:#4ade80;font-weight:700;">Payment confirmed ✓</span></p>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:0 32px 24px;">
+    <p style="margin:0 0 12px;color:#94a3b8;font-size:14px;line-height:1.7;"><strong style="color:#fff">Coach Matt Spann</strong> (former Tampa Bay Rays / Nationals, 7 years pro) will lead a 2-hour hands-on session covering mental preparation, pitching warmup routines, and in-game stress relief — designed specifically for middle school pitchers.</p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="background:#1e2f47;border-radius:12px;margin-top:16px;">
+      <tr><td style="padding:16px 20px;">
+        <p style="margin:0 0 8px;color:#94a3b8;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;">What to Bring</p>
+        <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.8;">⚾ Baseball cleats or turf shoes<br>🧤 Glove &amp; hat<br>💧 Water bottle</p>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:0 32px 32px;">
+    <p style="margin:0 0 4px;color:#475569;font-size:13px;">A calendar invite is attached — tap it to save the event.</p>
+    <p style="margin:0;color:#475569;font-size:13px;">Questions? Reply to this email or visit <a href="https://nitrosportsacademy.com" style="color:#3b82f6;">nitrosportsacademy.com</a></p>
+  </td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+
+      if (env.RESEND_API_KEY) {
+        await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from: "Nitro Sports Academy <pedro@nitrosportsacademy.com>",
+            to: [reg.email],
+            cc: ["coach.pedro.tn@gmail.com"],
+            bcc: ["nicholas.vastano@gmail.com"],
+            reply_to: "coach.pedro.tn@gmail.com",
+            subject: `You're registered! Nitro Pitching Clinic — Jan 23rd`,
+            html: emailHtml,
+            attachments: [{
+              filename: "nitro-pitching-clinic-jan23.ics",
+              content: icsBase64
+            }]
+          })
+        }).catch(e => console.error("Email send error:", e));
+      }
+
+      return json({ ok: true });
+    }
+
     // POST /pitching-clinic/checkout — public endpoint (no auth required)
     if (method === "POST" && path === "/pitching-clinic/checkout") {
       let body;

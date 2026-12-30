@@ -351,11 +351,19 @@
 <script>
   const API = 'https://nitro-crm.nicholas-vastano.workers.dev';
 
-  // Show success screen if returning from Square
+  // Show success screen if returning from Square and trigger confirmation email
   const params = new URLSearchParams(location.search);
   if (params.get('payment') === 'success') {
     document.getElementById('form-body').style.display = 'none';
     document.getElementById('success-screen').classList.add('visible');
+    const regId = params.get('reg');
+    if (regId) {
+      fetch(`${API}/pitching-clinic/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: regId })
+      }).catch(() => {});
+    }
   }
 
   document.getElementById('reg-form').addEventListener('submit', async (e) => {
