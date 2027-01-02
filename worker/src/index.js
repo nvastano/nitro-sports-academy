@@ -3442,6 +3442,7 @@ async function sendGuestFollowUpEmails(env) {
           from: "Pedro Hernandez <pedro@nitrosportsacademy.com>",
           reply_to: "coach.pedro.tn@gmail.com",
           to: [booking.player_email],
+          cc: ["coach.pedro.tn@gmail.com"],
           bcc: ["nicholas.vastano@gmail.com"],
           subject: `Great session yesterday, ${firstName} — come back anytime ⚾`
         , html
