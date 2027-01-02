@@ -3360,6 +3360,102 @@ var src_default = {
     return err("Not found", 404);
   }
 };
+async function sendGuestFollowUpEmails(env) {
+  // Find yesterday's date in CT
+  const now = new Date();
+  const ctOffset = -6 * 60;
+  const ctNow = new Date(now.getTime() + (ctOffset - now.getTimezoneOffset()) * 60000);
+  const yesterday = new Date(ctNow);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const ymd = yesterday.toISOString().slice(0, 10);
+
+  const { results: guests } = await env.DB.prepare(
+    `SELECT * FROM bookings
+     WHERE date = ? AND is_member = 0 AND status = 'confirmed'
+       AND payment_status = 'paid' AND player_email IS NOT NULL
+       AND followup_sent = 0`
+  ).bind(ymd).all();
+
+  for (const booking of (guests ?? [])) {
+    const firstName = (booking.player_name ?? "").split(" ")[0] || "there";
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;background:#0d1826;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#0d1826;padding:40px 20px;">
+<tr><td align="center">
+<table width="560" cellpadding="0" cellspacing="0" style="background:#0f1e35;border-radius:16px;overflow:hidden;max-width:560px;width:100%;">
+  <tr><td style="background:#1e3a5f;padding:20px 32px;border-bottom:1px solid rgba(255,255,255,.07);">
+    <p style="margin:0;color:#fff;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;"><span style="color:#3b82f6;">NITRO</span> SPORTS ACADEMY</p>
+  </td></tr>
+  <tr><td style="padding:36px 32px 20px;">
+    <p style="margin:0 0 8px;color:#94a3b8;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;">Thanks for visiting</p>
+    <h1 style="margin:0 0 16px;color:#fff;font-size:26px;font-weight:900;line-height:1.2;">Great session yesterday,<br>${firstName}! ⚾</h1>
+    <p style="margin:0;color:#94a3b8;font-size:15px;line-height:1.7;">It was great having you at Nitro Sports Academy. We hope you got some good work in — we'd love to see you back.</p>
+  </td></tr>
+  <tr><td style="padding:8px 32px 24px;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="background:#1e2f47;border-radius:14px;overflow:hidden;">
+      <tr><td style="background:#3b82f6;padding:12px 20px;">
+        <p style="margin:0;color:#fff;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;">💡 Make every session count</p>
+      </td></tr>
+      <tr><td style="padding:20px;">
+        <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;line-height:1.7;">Instead of paying per session, Nitro members get <strong style="color:#fff;">unlimited cage access</strong> — come in as often as you want, any open time slot, no booking fees.</p>
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:16px;">
+          <tr>
+            <td style="width:50%;padding:10px 12px;background:#162236;border-radius:8px 0 0 8px;border-right:1px solid #0d1826;">
+              <p style="margin:0 0 4px;color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;">Guest Rate</p>
+              <p style="margin:0;color:#f87171;font-size:20px;font-weight:900;">$30</p>
+              <p style="margin:0;color:#64748b;font-size:12px;">per 30-min session</p>
+            </td>
+            <td style="width:50%;padding:10px 12px;background:#162236;border-radius:0 8px 8px 0;">
+              <p style="margin:0 0 4px;color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;">Member Rate</p>
+              <p style="margin:0;color:#4ade80;font-size:20px;font-weight:900;">$40<span style="font-size:13px;font-weight:600;">/mo</span></p>
+              <p style="margin:0;color:#64748b;font-size:12px;">unlimited sessions</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin:0;color:#94a3b8;font-size:13px;line-height:1.6;">Train more than twice a month? A membership pays for itself. Plus you get priority booking and access to all three cages and the pitching lane.</p>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:0 32px 12px;">
+    <a href="https://nitrosportsacademy.com/membership" style="display:block;background:#3b82f6;color:#fff;text-decoration:none;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:16px 20px;border-radius:10px;text-align:center;">View Membership Options →</a>
+  </td></tr>
+  <tr><td style="padding:8px 32px 32px;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="background:#162236;border-radius:12px;">
+      <tr><td style="padding:18px 20px;">
+        <p style="margin:0 0 10px;color:#cbd5e1;font-size:14px;line-height:1.7;">Any questions about membership or what Nitro has to offer? Just reply to this email or text me directly — happy to help.</p>
+        <p style="margin:0;color:#94a3b8;font-size:14px;">— Pedro Hernandez<br><span style="color:#64748b;font-size:13px;">Nitro Sports Academy · (615) 870-8077</span></p>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:16px 32px;border-top:1px solid rgba(255,255,255,.06);text-align:center;">
+    <p style="margin:0;color:#475569;font-size:12px;">Nitro Sports Academy · Spring Hill, TN<br><a href="https://nitrosportsacademy.com" style="color:#3b82f6;text-decoration:none;">nitrosportsacademy.com</a></p>
+  </td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+
+    try {
+      await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: "Pedro Hernandez <pedro@nitrosportsacademy.com>",
+          reply_to: "coach.pedro.tn@gmail.com",
+          to: [booking.player_email],
+          bcc: ["nicholas.vastano@gmail.com"],
+          subject: `Great session yesterday, ${firstName} — come back anytime ⚾`
+        , html
+        })
+      });
+      await env.DB.prepare("UPDATE bookings SET followup_sent=1 WHERE id=?").bind(booking.id).run();
+      console.log(`Guest follow-up sent to ${booking.player_email} for booking ${booking.id}`);
+    } catch(e) {
+      console.error("Guest follow-up email error:", e.message);
+    }
+  }
+}
+__name(sendGuestFollowUpEmails, "sendGuestFollowUpEmails");
+
 async function sendRenewalReport(env) {
   // Get yesterday's date in CT (UTC-6 standard, UTC-5 daylight)
   const now = new Date();
@@ -3528,6 +3624,7 @@ async function scheduled(event, env, ctx) {
   // Daily renewal reconciliation report at 8am CT (1pm UTC)
   if (event.cron === "0 13 * * *") {
     await sendRenewalReport(env);
+    await sendGuestFollowUpEmails(env);
     return;
   }
 
